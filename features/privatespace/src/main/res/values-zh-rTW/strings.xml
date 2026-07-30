@@ -1,0 +1,44 @@
+<resources>
+    <string name="ps_feature_title">私密空間與沙盒感知 (Android 15)</string>
+    <string name="ps_dashboard_title">Profile 空間狀態儀表板</string>
+    <string name="ps_user_id_label">使用者 ID:</string>
+    <string name="ps_profile_type_label">Profile 類型:</string>
+    <string name="ps_quiet_mode_label">私密空間鎖定狀態:</string>
+    <string name="ps_sandbox_path_label">沙盒儲存路徑:</string>
+    <string name="ps_status_locked">已上鎖 / 私密模式</string>
+    <string name="ps_status_unlocked">運作中 / 已解鎖</string>
+
+    <!-- Profile Types -->
+    <string name="ps_profile_main">主空間 (使用者 0)</string>
+    <string name="ps_profile_private">Android 15 私密空間</string>
+    <string name="ps_profile_work">工作 / 託管 Profile</string>
+    <string name="ps_profile_legacy_main">主空間 (舊版沙盒)</string>
+    <string name="ps_profile_legacy_managed">託管 Profile (舊版)</string>
+    <string name="ps_profile_unknown">未知環境</string>
+
+    <string name="ps_chat_sandbox_title">SecureChat 沙盒模擬</string>
+    <string name="ps_btn_purge_memory">抹除機密記憶體快取</string>
+    <string name="ps_btn_reset_demo">重置模擬訊息</string>
+    <string name="ps_purge_description">示範當沙盒空間上鎖或手動觸發時，清空記憶體中的敏感資料（如 Token、訊息內容）。</string>
+
+    <string name="ps_security_guard_title">安全與隔離防護</string>
+    <string name="ps_switch_flag_secure">啟用 FLAG_SECURE (防止截圖/錄影)</string>
+    <string name="ps_guard_description">使用 FLAG_SECURE 保護敏感 UI，防止私密資訊透過螢幕擷取洩漏至沙盒外。</string>
+
+    <string name="ps_toast_memory_purged">機密記憶體資料已抹除！</string>
+    <string name="ps_toast_data_reset">模擬資料已重置。</string>
+
+    <!-- Demo Chat -->
+    <string name="ps_chat_sender_alice">小明 (Alice)</string>
+    <string name="ps_chat_sender_server">安全伺服器</string>
+    <string name="ps_chat_sender_bob">阿華 (Bob)</string>
+    <string name="ps_chat_msg_normal">哈囉！這是一則一般訊息。</string>
+    <string name="ps_chat_msg_token">機密金鑰：PRIVATE_TOKEN_9x82j_SENSITIVE</string>
+    <string name="ps_chat_msg_secret">把秘密留在私密空間裡！</string>
+
+    <!-- Error Messages -->
+    <string name="ps_error_reflection">反射呼叫錯誤 (isPrivateProfile): %1$s</string>
+    <string name="ps_error_quiet_mode">系統 API 錯誤 (isQuietModeEnabled): %1$s</string>
+    <string name="ps_error_user_manager">無法取得 UserManager 服務</string>
+    <string name="ps_error_legacy_api">舊版 API 錯誤: %1$s</string>
+</resources>

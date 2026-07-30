@@ -904,6 +904,7 @@
     <string name="privacy_capture_btn_reset">清除狀態</string>
 
     <!-- Background Execution Evolution -->
+    <string name="title_demo_private_space">私密空間與沙盒 (Android 15)</string>
     <string name="bg_exec_title">背景執行演進實驗室</string>
     <string name="bg_exec_desc">對比傳統前台服務 (API 26+) 與現代使用者啟動的作業 (API 35+)。Android 15 偏好系統託管的作業以提升電力效率。</string>
     <string name="bg_exec_mode_legacy">傳統 (FGS)</string>

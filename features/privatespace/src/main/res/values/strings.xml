@@ -1,0 +1,44 @@
+<resources>
+    <string name="ps_feature_title">Private Space &amp; Sandbox Awareness</string>
+    <string name="ps_dashboard_title">Profile Space Dashboard</string>
+    <string name="ps_user_id_label">User ID:</string>
+    <string name="ps_profile_type_label">Profile Type:</string>
+    <string name="ps_quiet_mode_label">Quiet Mode Status:</string>
+    <string name="ps_sandbox_path_label">Sandbox Storage Path:</string>
+    <string name="ps_status_locked">Locked / Quiet</string>
+    <string name="ps_status_unlocked">Active / Unlocked</string>
+
+    <!-- Profile Types -->
+    <string name="ps_profile_main">Main Profile (User 0)</string>
+    <string name="ps_profile_private">Android 15 Private Space</string>
+    <string name="ps_profile_work">Work / Managed Profile</string>
+    <string name="ps_profile_legacy_main">Main Profile (Legacy Sandbox)</string>
+    <string name="ps_profile_legacy_managed">Managed Profile (Legacy)</string>
+    <string name="ps_profile_unknown">Unknown Environment</string>
+
+    <string name="ps_chat_sandbox_title">SecureChat Sandbox Demo</string>
+    <string name="ps_btn_purge_memory">Purge Sensitive Memory Cache</string>
+    <string name="ps_btn_reset_demo">Reset Demo Messages</string>
+    <string name="ps_purge_description">Demonstrates wiping in-memory sensitive data when the sandbox profile is locked or manual purge is triggered.</string>
+
+    <string name="ps_security_guard_title">Security &amp; Isolation Guard</string>
+    <string name="ps_switch_flag_secure">Enable FLAG_SECURE (Prevent Capture)</string>
+    <string name="ps_guard_description">Using FLAG_SECURE to protect sensitive UI from leaking outside the sandbox via screen capture.</string>
+
+    <string name="ps_toast_memory_purged">Sensitive memory data purged!</string>
+    <string name="ps_toast_data_reset">Demo data reset.</string>
+
+    <!-- Demo Chat -->
+    <string name="ps_chat_sender_alice">Alice</string>
+    <string name="ps_chat_sender_server">SecureServer</string>
+    <string name="ps_chat_sender_bob">Bob</string>
+    <string name="ps_chat_msg_normal">Hello! This is a normal message.</string>
+    <string name="ps_chat_msg_token">PRIVATE_TOKEN_9x82j_SENSITIVE</string>
+    <string name="ps_chat_msg_secret">Keep our secrets in Private Space!</string>
+
+    <!-- Error Messages -->
+    <string name="ps_error_reflection">Reflection Error (isPrivateProfile): %1$s</string>
+    <string name="ps_error_quiet_mode">System Error (isQuietModeEnabled): %1$s</string>
+    <string name="ps_error_user_manager">UserManager not available</string>
+    <string name="ps_error_legacy_api">Legacy API Error: %1$s</string>
+</resources>

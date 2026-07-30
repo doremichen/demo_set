@@ -903,6 +903,7 @@
     <string name="privacy_capture_btn_reset">Clear Status</string>
 
     <!-- Background Execution Evolution -->
+    <string name="title_demo_private_space">Private Space &amp; Sandbox (Android 15)</string>
     <string name="bg_exec_title">Background Execution Evolution Lab</string>
     <string name="bg_exec_desc">Comparing Legacy Foreground Services (API 26+) vs. Modern User-Initiated Jobs (API 35+). Android 15 favors system-managed jobs for better power efficiency.</string>
     <string name="bg_exec_mode_legacy">Legacy (FGS)</string>

@@ -27,3 +27,4 @@ rootProject.name = "DemoApp"
 include ':app'
 include ':features:dynamic_feature'
 include ':features:sysmonitor'
+include ':features:privatespace'

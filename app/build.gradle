@@ -132,6 +132,7 @@ android {
 
 dependencies {
     implementation project(':features:sysmonitor')
+    implementation project(':features:privatespace')
     implementation libs.androidx.lifecycle.viewmodel
     implementation fileTree(dir: "libs", include: ["*.jar"])
     implementation libs.androidx.appcompat

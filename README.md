@@ -74,6 +74,15 @@ Native Layer
 *   **Security Enforcement**: Integrated with **FLAG_SECURE** to dynamically protect sensitive UI components from appearing in captures.
 *   **Reactive Feedback**: Real-time UI updates using **Data Binding** and **Hilt** to notify users of active recording sessions.
 
+## 🫧 Private Space & Sandbox Awareness (Android 15)
+
+*   **Adaptive Environment Awareness**: Detects and adapts behavior when running in Android 15's **Private Space** vs. the **Main Profile**.
+*   **Sandbox Security Guard**:
+    *   **Auto-Purge on Lock**: Automatically wipes sensitive in-memory data (tokens, chat history) when the private profile is locked.
+    *   **Filesystem Visualization**: Demonstrates storage sandboxing by displaying isolated user-specific data paths (e.g., `/data/user/10/...`).
+*   **Security Barrier**: Integration with **FLAG_SECURE** to protect sensitive UI from leaking outside the sandbox sandbox through media capture.
+*   **Facade Architecture**: Centralized business logic orchestration using a **Strategy-based Enum Dispatcher** and **UseCase Facade**.
+
 ---
 
 ## 🔹 UI Demos
@@ -329,6 +338,18 @@ The Share Provider demo showcases a modern implementation of the Android sharing
 
 ---
 
+# 🔥 Highlight: Private Space Architecture (Android 15)
+
+The Private Space module demonstrates a high-maturity implementation of **Sandbox Awareness** and **Domain Logic Orchestration**:
+
+*   **Reflection-based API 35 Detection**: Uses reflection to securely check `userManager.isPrivateProfile()` while maintaining backward compatibility with older Android versions.
+*   **Enum-Integrated UseCase Set**: A highly optimized Domain Layer where all business logic strategies (Purge, Observe, Register) are encapsulated within a single Enum Dispatcher, reducing class bloat and improving cohesion.
+*   **Late-Binding DI Bridge**: A custom `UseCaseHandler` acts as a bridge that wires Hilt-provided singleton dependencies into the static Enum set at runtime.
+*   **Reactive UI Decoupling**: View logic is completely stripped of "what to show" decisions. The ViewModel provides resource IDs directly to a simplified View observer, achieving perfect separation of concerns for UI notifications.
+*   **Thread-Safe Data Sanitization**: Implements synchronized memory wiping to ensure data integrity when handling system-triggered lockout events.
+
+---
+
 # 🏗️ Design Principles
 
 * **Separation of Concerns**
@@ -369,7 +390,7 @@ The Share Provider demo showcases a modern implementation of the Android sharing
 Planned upgrades to align with **Modern Android Development (MAD)** standards and architectural best practices (Targeting Android 15, 16, and 17):
 
 *   **On-Device Generative AI (AICore)**: Integrating **Gemini Nano** via the Google AI Edge SDK for localized text summarization and smart replies without internet dependency.
-*   **Privacy Space & Sandbox Awareness**: Demonstrating app behavior adaptation for Android 15's **Private Space**, ensuring sensitive data is correctly isolated when the profile is locked.
+*   **Privacy Space & Sandbox Awareness**: ✅ Implemented using Facade Pattern and Enum Strategy for Android 15.
 *   **Predictive Back Gestures (Modern UI)**: Implementing the new system back navigation pattern for Android 14+ with custom cross-activity and cross-fragment animations.
 *   **Edge-to-Edge Layout (Phase II)**: Full migration to the mandatory Edge-to-Edge display standard required by Android 15.
 *   **Unified Health Data (Health Connect)**: Migrating fragmented health/fitness sensor data tracking to the centralized **Health Connect API** as the industry standard.
