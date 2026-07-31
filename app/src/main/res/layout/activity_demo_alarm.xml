@@ -7,7 +7,7 @@
         <import type="com.adam.app.demoset.R" />
         <variable
             name="vm"
-            type="com.adam.app.demoset.alarm.viewmodel.AlarmViewModel" />
+            type="com.adam.app.demoset.alarm.presentation.viewmodel.AlarmViewModel" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout

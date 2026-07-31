@@ -101,7 +101,7 @@
     <!-- System -->
     <data app:category="@string/category_system"
         app:titleRes="@string/title_demo_alarm"
-        app:clsname="com.adam.app.demoset.alarm.DemoAlarmAct"
+        app:clsname="com.adam.app.demoset.alarm.presentation.view.DemoAlarmAct"
         app:pkgname="com.adam.app.demoset"/>
 
     <!-- IPC -->

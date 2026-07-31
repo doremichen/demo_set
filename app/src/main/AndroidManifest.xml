@@ -280,7 +280,7 @@
             android:label="@string/title_activity_demo_camera_2"
             android:screenOrientation="nosensor" />
         <activity
-            android:name=".alarm.DemoAlarmAct"
+            android:name=".alarm.presentation.view.DemoAlarmAct"
             android:exported="true"
             android:label="@string/title_activity_demo_alarm"
             android:screenOrientation="nosensor" />
@@ -439,7 +439,7 @@
                 android:resource="@xml/policies" />
         </receiver>
         <receiver
-            android:name=".alarm.MyAlarmReceiver"
+            android:name=".alarm.data.receiver.MyAlarmReceiver"
             android:enabled="true"
             android:exported="true" />
 

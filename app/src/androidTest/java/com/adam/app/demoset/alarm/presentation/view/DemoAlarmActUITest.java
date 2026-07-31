@@ -20,7 +20,7 @@
  * SOFTWARE.
  */
 
-package com.adam.app.demoset.alarm;
+package com.adam.app.demoset.alarm.presentation.view;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.clearText;
@@ -49,8 +49,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 /**
- * Optimized UI tests for DemoAlarmAct.
- * Keeps screen awake during the test run.
+ * UI tests for DemoAlarmAct.
  */
 @RunWith(AndroidJUnit4.class)
 @LargeTest
@@ -114,11 +113,6 @@ public class DemoAlarmActUITest {
                 .perform(clearText(), typeText("0"));
         onView(withId(R.id.btn_alarm)).perform(click());
         onView(withId(R.id.btn_alarm)).check(matches(withText(R.string.action_start)));
-        onView(withId(R.id.input_delay_number)).check(matches(isEnabled()));
-    }
-
-    @Test
-    public void testInputFieldEnablement() {
         onView(withId(R.id.input_delay_number)).check(matches(isEnabled()));
     }
 }
