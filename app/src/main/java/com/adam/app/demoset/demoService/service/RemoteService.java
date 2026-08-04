@@ -33,6 +33,9 @@ import androidx.annotation.NonNull;
 
 import com.adam.app.demoset.demoService.util.ServiceLogBus;
 
+import dagger.hilt.android.AndroidEntryPoint;
+
+@AndroidEntryPoint
 public class RemoteService extends Service {
 
     public static final int ACTION_ONE = 1;

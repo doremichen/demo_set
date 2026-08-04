@@ -22,18 +22,13 @@
 
 package com.adam.app.demoset.demoService.viewmodel;
 
-import android.app.Activity;
-import android.app.Application;
-import android.content.Context;
-import android.content.Intent;
 import android.os.Message;
-import android.view.View;
 
 import androidx.annotation.NonNull;
-import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
+import androidx.lifecycle.ViewModel;
 
 import com.adam.app.demoset.demoService.model.ServiceEvent;
 import com.adam.app.demoset.demoService.service.LocalService;
@@ -43,10 +38,15 @@ import com.adam.app.demoset.demoService.service.ServiceHelper;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ServiceMonitorViewModel extends AndroidViewModel {
+import javax.inject.Inject;
 
-    // live date: DemoUISate
-    private final MutableLiveData<DemoUISate> mDemoUISate = new MutableLiveData<>(DemoUISate.INIT);
+import dagger.hilt.android.lifecycle.HiltViewModel;
+
+@HiltViewModel
+public class ServiceMonitorViewModel extends ViewModel {
+
+    // live date: DemoUIState
+    private final MutableLiveData<DemoUIState> mDemoUIState = new MutableLiveData<>(DemoUIState.INIT);
     // live data: service status
     private final MutableLiveData<List<ServiceEvent>> mLogs =
             new MutableLiveData<>(new ArrayList<>());
@@ -58,13 +58,15 @@ public class ServiceMonitorViewModel extends AndroidViewModel {
     // live data: start service
     private final MutableLiveData<Boolean> mStartService = new MutableLiveData<>(false);
 
+    private final ServiceHelper mServiceHelper;
 
-    public ServiceMonitorViewModel(@NonNull Application application) {
-        super(application);
+    @Inject
+    public ServiceMonitorViewModel(@NonNull ServiceHelper serviceHelper) {
+        mServiceHelper = serviceHelper;
     }
 
-    public LiveData<DemoUISate> getDemoUISate() {
-        return mDemoUISate;
+    public LiveData<DemoUIState> getDemoUIState() {
+        return mDemoUIState;
     }
 
     public LiveData<Boolean> getRemoteMode() {
@@ -91,9 +93,14 @@ public class ServiceMonitorViewModel extends AndroidViewModel {
      */
     public void addLog(String event) {
         List<ServiceEvent> logs = mLogs.getValue();
-        logs.add(new ServiceEvent(event));
+        if (logs == null) {
+            logs = new ArrayList<>();
+        }
+        // Create a new list to ensure observer is triggered if using LiveData with same list reference
+        List<ServiceEvent> newList = new ArrayList<>(logs);
+        newList.add(new ServiceEvent(event));
         // update
-        mLogs.setValue(logs);
+        mLogs.setValue(newList);
     }
 
     /**
@@ -102,9 +109,9 @@ public class ServiceMonitorViewModel extends AndroidViewModel {
     public void startService() {
         // update start service request
         mStartService.setValue(true);
-        
+
         // update ui status
-        mDemoUISate.setValue(DemoUISate.START_SERVICE);
+        mDemoUIState.setValue(DemoUIState.START_SERVICE);
     }
 
     /**
@@ -116,7 +123,7 @@ public class ServiceMonitorViewModel extends AndroidViewModel {
         mStartService.setValue(false);
 
         // update ui status
-        mDemoUISate.setValue(DemoUISate.INIT);
+        mDemoUIState.setValue(DemoUIState.INIT);
     }
 
     /**
@@ -128,7 +135,7 @@ public class ServiceMonitorViewModel extends AndroidViewModel {
         mBindRequest.setValue(true);
 
         // update ui status
-        mDemoUISate.setValue(DemoUISate.BIND_SERVICE);
+        mDemoUIState.setValue(DemoUIState.BIND_SERVICE);
     }
 
     /**
@@ -140,28 +147,27 @@ public class ServiceMonitorViewModel extends AndroidViewModel {
         mBindRequest.setValue(false);
 
         // update ui status
-        mDemoUISate.setValue(DemoUISate.INIT);
+        mDemoUIState.setValue(DemoUIState.INIT);
     }
 
     /**
      * sendRequest
      */
     public void sendRequest() {
-        ServiceHelper helper = ServiceHelper.getInstance();
         // check whether service is bound
-        if (!helper.isBound()) {
+        if (!mServiceHelper.isBound()) {
             // log
             addLog("service is not bound");
             return;
         }
 
         // remote service mode
-        if (helper.isRemoteServiceMode()) {
+        if (mServiceHelper.isRemoteServiceMode()) {
             try {
                 // mesage
                 Message msg = Message.obtain(null, RemoteService.ACTION_ONE);
                 // send
-                helper.getRemoteMessenger().send(msg);
+                mServiceHelper.getRemoteMessenger().send(msg);
                 // log
                 addLog("send request");
             } catch (Exception e) {
@@ -169,7 +175,7 @@ public class ServiceMonitorViewModel extends AndroidViewModel {
                 addLog("send request failed");
             }
         } else {
-            LocalService service = helper.getLocalService();
+            LocalService service = mServiceHelper.getLocalService();
             if (service == null) {
                 // log
                 addLog("local service is null");
@@ -188,7 +194,7 @@ public class ServiceMonitorViewModel extends AndroidViewModel {
      */
     public void switchServiceMode(boolean isRemote) {
 
-        ServiceHelper.getInstance().setRemoteServiceMode(isRemote);
+        mServiceHelper.setRemoteServiceMode(isRemote);
 
         mRemoteMode.setValue(isRemote);
 
@@ -203,8 +209,8 @@ public class ServiceMonitorViewModel extends AndroidViewModel {
      * @return LiveData<Boolean>
      */
     public LiveData<Boolean> getStartEnabled() {
-        return Transformations.map(mDemoUISate,
-                state -> state == DemoUISate.INIT);
+        return Transformations.map(mDemoUIState,
+                state -> state == DemoUIState.INIT);
     }
 
     /**
@@ -213,8 +219,8 @@ public class ServiceMonitorViewModel extends AndroidViewModel {
      * @return LiveData<Boolean>
      */
     public LiveData<Boolean> getBindEnabled() {
-        return Transformations.map(mDemoUISate,
-                state -> state == DemoUISate.INIT);
+        return Transformations.map(mDemoUIState,
+                state -> state == DemoUIState.INIT);
 
     }
 
@@ -224,8 +230,8 @@ public class ServiceMonitorViewModel extends AndroidViewModel {
      * @return LiveData<Boolean>
      */
     public LiveData<Boolean> getSwitchEnabled() {
-        return Transformations.map(mDemoUISate,
-                state -> state == DemoUISate.INIT);
+        return Transformations.map(mDemoUIState,
+                state -> state == DemoUIState.INIT);
     }
 
     /**
@@ -234,8 +240,8 @@ public class ServiceMonitorViewModel extends AndroidViewModel {
      * @return LiveData<Boolean>
      */
     public LiveData<Boolean> getStopEnabled() {
-        return Transformations.map(mDemoUISate,
-                state -> state == DemoUISate.START_SERVICE);
+        return Transformations.map(mDemoUIState,
+                state -> state == DemoUIState.START_SERVICE);
     }
 
     /**
@@ -244,8 +250,8 @@ public class ServiceMonitorViewModel extends AndroidViewModel {
      * @return LiveData<Boolean>
      */
     public LiveData<Boolean> getUnbindEnabled() {
-        return Transformations.map(mDemoUISate,
-                state -> state == DemoUISate.BIND_SERVICE);
+        return Transformations.map(mDemoUIState,
+                state -> state == DemoUIState.BIND_SERVICE);
     }
 
 
@@ -255,14 +261,14 @@ public class ServiceMonitorViewModel extends AndroidViewModel {
      * @return LiveData<Boolean>
      */
     public LiveData<Boolean> getSendEnabled() {
-        return Transformations.map(mDemoUISate,
-                state -> state == DemoUISate.BIND_SERVICE);
+        return Transformations.map(mDemoUIState,
+                state -> state == DemoUIState.BIND_SERVICE);
     }
 
     /**
      * Demo UI State
      */
-    public enum DemoUISate {
+    public enum DemoUIState {
         INIT,
         START_SERVICE,
         BIND_SERVICE

@@ -45,8 +45,18 @@ import com.adam.app.demoset.utils.UIUtils;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.inject.Inject;
+
+import dagger.hilt.android.AndroidEntryPoint;
+
+@AndroidEntryPoint
 public class DemoServiceActivity extends AppCompatActivity {
 
+    @Inject
+    ServiceHelper mServiceHelper;
+    // log adapter
+    @Inject
+    LogAdapter mLogAdapter;
     // view binding
     private ActivityDemoServiceBinding mBinding;
     // view model
@@ -60,8 +70,6 @@ public class DemoServiceActivity extends AppCompatActivity {
             mViewModel.addLog(msg);
         }
     };
-    // log adapter
-    private LogAdapter mLogAdapter;
 
     @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     @Override
@@ -79,8 +87,6 @@ public class DemoServiceActivity extends AppCompatActivity {
         mBinding.setVm(mViewModel);
         mBinding.setLifecycleOwner(this);
 
-        // init log adapter
-        mLogAdapter = new LogAdapter();
         // set layout  manager
         LinearLayoutManager layoutManager = new LinearLayoutManager(this);
         // set stack from bottom
@@ -106,12 +112,12 @@ public class DemoServiceActivity extends AppCompatActivity {
     private void updateBindService(Boolean wouldBind) {
         if (wouldBind) {
             // bind service
-            ServiceHelper.getInstance().bindService(this);
+            mServiceHelper.bindService(this);
             // add log
             mViewModel.addLog("bind service");
         } else {
             // unbind service
-            ServiceHelper.getInstance().unbindService(this);
+            mServiceHelper.unbindService(this);
             // add log
             mViewModel.addLog("unbind service");
         }
@@ -120,12 +126,12 @@ public class DemoServiceActivity extends AppCompatActivity {
     private void updateStartService(Boolean wouldStart) {
         if (wouldStart) {
             // start service
-            ServiceHelper.getInstance().startService(this);
+            mServiceHelper.startService(this);
             // add log
             mViewModel.addLog("start service");
         } else {
             // stop service
-            ServiceHelper.getInstance().stopService(this);
+            mServiceHelper.stopService(this);
             // add log
             mViewModel.addLog("stop service");
         }
@@ -138,7 +144,7 @@ public class DemoServiceActivity extends AppCompatActivity {
             return;
         }
 
-        // updat log list
+        // update log list
         List<ServiceEvent> newList = new ArrayList<>(logs);
 
         mLogAdapter.submitList(newList, () -> {

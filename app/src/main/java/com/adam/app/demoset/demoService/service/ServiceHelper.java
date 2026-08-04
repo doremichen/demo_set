@@ -30,46 +30,40 @@ import android.content.ServiceConnection;
 import android.os.IBinder;
 import android.os.Messenger;
 
-import com.adam.app.demoset.utils.Utils;
 import com.adam.app.demoset.demoService.util.ServiceLogBus;
+import com.adam.app.demoset.utils.Utils;
 
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
+@Singleton
 public class ServiceHelper {
     private static final String TAG = "ServiceHelper";
-    // check whether is remote service or not
-    private boolean mIsRemoteService;
-
-    // local service and remote service reference
-    private LocalService mLocalService;
-    private Messenger mRemoteMessenger;
-
-    // used to confirm active service connection type: local or remote
-    private ServiceConnection mActiveConnection;
-
-    // check whether service is bound
-    private boolean mIsBound;
-
     // local service connection callback
     private final ServiceConnection mLocalConnection;
     // remote service connection callback
     private final ServiceConnection mRemoteConnection;
-
-    private static class SingletonHolder {
-        private static final ServiceHelper INSTANCE = new ServiceHelper();
-    }
-
-    public static ServiceHelper getInstance() {
-        return SingletonHolder.INSTANCE;
-    }
+    // check whether is remote service or not
+    private boolean mIsRemoteService;
+    // local service and remote service reference
+    private LocalService mLocalService;
+    private Messenger mRemoteMessenger;
+    // used to confirm active service connection type: local or remote
+    private ServiceConnection mActiveConnection;
+    // check whether service is bound
+    private boolean mIsBound;
 
     /**
      * Constructor
      */
-    private ServiceHelper() {
+    @Inject
+    public ServiceHelper() {
         mLocalConnection = new ServiceConnection() {
             @Override
             public void onServiceConnected(ComponentName name, IBinder service) {
                 mLocalService = ((LocalService.LocalBinder) service).getService();
             }
+
             @Override
             public void onServiceDisconnected(ComponentName name) {
                 mLocalService = null;
@@ -80,23 +74,14 @@ public class ServiceHelper {
             @Override
             public void onServiceConnected(ComponentName name, IBinder service) {
                 mRemoteMessenger = new Messenger(service);
-                }
+            }
+
             @Override
             public void onServiceDisconnected(ComponentName name) {
                 mRemoteMessenger = null;
             }
         };
 
-    }
-
-    /**
-     * setRemoteServiceMode
-     * Set active service connection type
-     *
-     * @param isRemoteService: boolean
-     */
-    public void setRemoteServiceMode(boolean isRemoteService) {
-        mIsRemoteService = isRemoteService;
     }
 
     /**
@@ -107,6 +92,16 @@ public class ServiceHelper {
      */
     public boolean isRemoteServiceMode() {
         return mIsRemoteService;
+    }
+
+    /**
+     * setRemoteServiceMode
+     * Set active service connection type
+     *
+     * @param isRemoteService: boolean
+     */
+    public void setRemoteServiceMode(boolean isRemoteService) {
+        mIsRemoteService = isRemoteService;
     }
 
     /**

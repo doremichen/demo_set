@@ -29,6 +29,9 @@ import android.os.IBinder;
 
 import com.adam.app.demoset.demoService.util.ServiceLogBus;
 
+import dagger.hilt.android.AndroidEntryPoint;
+
+@AndroidEntryPoint
 public class LocalService extends Service {
 
     final private IBinder mBinder = new LocalBinder();
@@ -42,9 +45,6 @@ public class LocalService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        //Utils.showSnackBar(this, "onStartCommand");
-//        Utils.info(this, "flags = " + flags);
-//        Utils.info(this, "intent = " + intent);
         // log
         ServiceLogBus.send(this, "onStartCommand");
         ServiceLogBus.send(this, "flags = " + flags);
