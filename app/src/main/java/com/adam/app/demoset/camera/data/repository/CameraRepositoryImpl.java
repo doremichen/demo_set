@@ -20,7 +20,7 @@
  * SOFTWARE.
  */
 
-package com.adam.app.demoset.camera.controller;
+package com.adam.app.demoset.camera.data.repository;
 
 import android.content.ContentValues;
 import android.content.Context;
@@ -36,7 +36,11 @@ import androidx.camera.core.Preview;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.LifecycleOwner;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 
+import com.adam.app.demoset.R;
+import com.adam.app.demoset.camera.domain.repository.CameraRepository;
 import com.adam.app.demoset.utils.DemoAppConstants;
 import com.google.common.util.concurrent.ListenableFuture;
 
@@ -44,30 +48,32 @@ import java.text.SimpleDateFormat;
 import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
+import dagger.hilt.android.qualifiers.ApplicationContext;
+
 /**
- * Controller class to encapsulate CameraX operations.
+ * Data layer implementation of CameraRepository using CameraX.
  */
-public class MyCameraController {
+@Singleton
+public class CameraRepositoryImpl implements CameraRepository {
 
     private static final String FILENAME_FORMAT = DemoAppConstants.FILENAME_FORMAT_CAMERA;
-    
+
     private final Context mContext;
     private ImageCapture mImageCapture;
 
-    public interface CameraStatusCallback {
-        void onCameraReady(String message);
-        void onPhotoSaved(Uri uri);
-        void onError(String error);
-    }
+    private final MutableLiveData<String> mStatusText = new MutableLiveData<>();
+    private final MutableLiveData<Uri> mLastPhotoUri = new MutableLiveData<>();
 
-    public MyCameraController(Context context) {
+    @Inject
+    public CameraRepositoryImpl(@ApplicationContext Context context) {
         this.mContext = context;
     }
 
-    public void startCamera(LifecycleOwner lifecycleOwner, 
-                            Preview.SurfaceProvider surfaceProvider, 
-                            int lensFacing,
-                            CameraStatusCallback callback) {
+    @Override
+    public void startCamera(LifecycleOwner lifecycleOwner, Preview.SurfaceProvider surfaceProvider, int lensFacing) {
         ListenableFuture<ProcessCameraProvider> cameraProviderFuture = ProcessCameraProvider.getInstance(mContext);
 
         cameraProviderFuture.addListener(() -> {
@@ -86,15 +92,19 @@ public class MyCameraController {
                 cameraProvider.unbindAll();
                 cameraProvider.bindToLifecycle(lifecycleOwner, cameraSelector, preview, mImageCapture);
 
-                callback.onCameraReady(lensFacing == CameraSelector.LENS_FACING_BACK ? "Back Camera" : "Front Camera");
+                String status = lensFacing == CameraSelector.LENS_FACING_BACK ?
+                        mContext.getString(R.string.label_camera_ready_back) :
+                        mContext.getString(R.string.label_camera_ready_front);
+                mStatusText.postValue(mContext.getString(R.string.label_camera_state, status));
 
             } catch (ExecutionException | InterruptedException e) {
-                callback.onError("Binding failed: " + e.getMessage());
+                mStatusText.postValue(mContext.getString(R.string.msg_camera_error, "Binding failed: " + e.getMessage()));
             }
         }, ContextCompat.getMainExecutor(mContext));
     }
 
-    public void takePhoto(CameraStatusCallback callback) {
+    @Override
+    public void takePhoto() {
         if (mImageCapture == null) return;
 
         String name = new SimpleDateFormat(FILENAME_FORMAT, Locale.US)
@@ -118,14 +128,27 @@ public class MyCameraController {
                 new ImageCapture.OnImageSavedCallback() {
                     @Override
                     public void onImageSaved(@NonNull ImageCapture.OutputFileResults output) {
-                        callback.onPhotoSaved(output.getSavedUri());
+                        Uri savedUri = output.getSavedUri();
+                        mLastPhotoUri.postValue(savedUri);
+                        String fileName = savedUri != null ? savedUri.getLastPathSegment() : DemoAppConstants.UNKNOWN_STATUS.toLowerCase();
+                        mStatusText.postValue(mContext.getString(R.string.label_photo_saved, fileName));
                     }
 
                     @Override
                     public void onError(@NonNull ImageCaptureException exc) {
-                        callback.onError("Capture failed: " + exc.getMessage());
+                        mStatusText.postValue(mContext.getString(R.string.msg_camera_error, "Capture failed: " + exc.getMessage()));
                     }
                 }
         );
+    }
+
+    @Override
+    public LiveData<String> getStatusText() {
+        return mStatusText;
+    }
+
+    @Override
+    public LiveData<Uri> getLastPhotoUri() {
+        return mLastPhotoUri;
     }
 }

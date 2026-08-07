@@ -112,7 +112,7 @@
             android:label="@string/title_demo_tflite"
             android:screenOrientation="nosensor" />
         <activity
-            android:name=".camera.CameraXActivity"
+            android:name=".camera.presentation.CameraXActivity"
             android:exported="false"
             android:label="@string/title_demo_camerax"
             android:screenOrientation="nosensor" />

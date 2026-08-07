@@ -20,7 +20,7 @@
  * SOFTWARE.
  */
 
-package com.adam.app.demoset.camera;
+package com.adam.app.demoset.camera.presentation;
 
 import android.Manifest;
 import android.content.Intent;
@@ -38,15 +38,18 @@ import androidx.databinding.DataBindingUtil;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.adam.app.demoset.R;
-import com.adam.app.demoset.camera.viewmodel.CameraXViewModel;
+import com.adam.app.demoset.camera.presentation.viewmodel.CameraXViewModel;
 import com.adam.app.demoset.databinding.ActivityDemoCameraxBinding;
 import com.adam.app.demoset.utils.UIUtils;
 import com.adam.app.demoset.utils.Utils;
+
+import dagger.hilt.android.AndroidEntryPoint;
 
 /**
  * Activity for CameraX Demo.
  * Driven by ViewModel state. Observes state changes to manage hardware bindings.
  */
+@AndroidEntryPoint
 public class CameraXActivity extends AppCompatActivity {
 
     private static final int REQUEST_CODE_PERMISSIONS = 10;
@@ -114,7 +117,7 @@ public class CameraXActivity extends AppCompatActivity {
         try {
             startActivity(intent);
         } catch (Exception e) {
-            Utils.showToast(this, "No app found to view image");
+            Utils.showToast(this, getString(R.string.msg_no_app_view_photo));
         }
     }
 

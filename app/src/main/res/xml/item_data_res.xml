@@ -89,7 +89,7 @@
     <!-- Hardware -->
     <data app:category="@string/category_hardware"
         app:titleRes="@string/title_demo_camerax"
-        app:clsname="com.adam.app.demoset.camera.CameraXActivity"
+        app:clsname="com.adam.app.demoset.camera.presentation.CameraXActivity"
         app:pkgname="com.adam.app.demoset"/>
 
     <!-- Hardware -->

@@ -681,6 +681,11 @@
     <string name="action_capture">Capture</string>
     <string name="action_view_photo">View Image</string>
     <string name="label_camera_state">Camera State: %1$s</string>
+    <string name="label_camera_ready_back">Back Camera</string>
+    <string name="label_camera_ready_front">Front Camera</string>
+    <string name="label_photo_saved">Photo Saved: %1$s</string>
+    <string name="msg_camera_error">Error: %1$s</string>
+    <string name="msg_no_app_view_photo">No app found to view image</string>
     <string name="msg_camerax_permission_required">Camera permission is required to use CameraX.</string>
     <string name="demo_camera2_image_saved_exception_info">Captured image file not found. It may have been deleted or not saved correctly.</string>
     <string name="demo_camera2_no_image_captured_yet_toast">No image captured yet!</string>

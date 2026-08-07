@@ -20,48 +20,48 @@
  * SOFTWARE.
  */
 
-package com.adam.app.demoset.camera.viewmodel;
+package com.adam.app.demoset.camera.presentation.viewmodel;
 
-import android.app.Application;
 import android.net.Uri;
 
-import androidx.annotation.NonNull;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.Preview;
-import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
 
-import com.adam.app.demoset.camera.controller.MyCameraController;
-import com.adam.app.demoset.utils.DemoAppConstants;
+import com.adam.app.demoset.camera.domain.usecase.CameraUseCaseDispatcher;
+
+import javax.inject.Inject;
+
+import dagger.hilt.android.lifecycle.HiltViewModel;
 
 /**
  * ViewModel for CameraX Demo.
  * Driven by State: Activity observes state changes to perform lifecycle bindings.
  */
-public class CameraXViewModel extends AndroidViewModel implements MyCameraController.CameraStatusCallback {
+@HiltViewModel
+public class CameraXViewModel extends ViewModel {
 
-    private final MutableLiveData<String> mStatusText = new MutableLiveData<>("Initializing...");
-    private final MutableLiveData<Uri> mLastPhotoUri = new MutableLiveData<>();
     private final MutableLiveData<Boolean> mViewPhotoEvent = new MutableLiveData<>(false);
     
     // State-driven: The source of truth for lens facing
     private final MutableLiveData<Integer> mLensFacing = new MutableLiveData<>(CameraSelector.LENS_FACING_BACK);
     
-    private final MyCameraController mController;
+    private final CameraUseCaseDispatcher mDispatcher;
 
-    public CameraXViewModel(@NonNull Application application) {
-        super(application);
-        mController = new MyCameraController(application);
+    @Inject
+    public CameraXViewModel(CameraUseCaseDispatcher dispatcher) {
+        this.mDispatcher = dispatcher;
     }
 
     public LiveData<String> getStatusText() {
-        return mStatusText;
+        return mDispatcher.getCameraStatus();
     }
 
     public LiveData<Uri> getLastPhotoUri() {
-        return mLastPhotoUri;
+        return mDispatcher.getLastPhotoUri();
     }
 
     public LiveData<Boolean> getViewPhotoEvent() {
@@ -86,39 +86,21 @@ public class CameraXViewModel extends AndroidViewModel implements MyCameraContro
     public void initializeCamera(LifecycleOwner lifecycleOwner, Preview.SurfaceProvider surfaceProvider) {
         Integer facing = mLensFacing.getValue();
         if (facing != null) {
-            mController.startCamera(lifecycleOwner, surfaceProvider, facing, this);
+            mDispatcher.startCamera(lifecycleOwner, surfaceProvider, facing);
         }
     }
 
     public void performCapture() {
-        mController.takePhoto(this);
+        mDispatcher.capturePhoto();
     }
 
     public void triggerViewPhoto() {
-        if (mLastPhotoUri.getValue() != null) {
+        if (mDispatcher.getLastPhotoUri().getValue() != null) {
             mViewPhotoEvent.setValue(true);
         }
     }
 
     public void onViewPhotoHandled() {
         mViewPhotoEvent.setValue(false);
-    }
-
-    // --- MyCameraController.CameraStatusCallback Implementation ---
-
-    @Override
-    public void onCameraReady(String message) {
-        mStatusText.postValue("Camera State: " + message);
-    }
-
-    @Override
-    public void onPhotoSaved(Uri uri) {
-        mLastPhotoUri.postValue(uri);
-        mStatusText.postValue("Photo Saved: " + (uri != null ? uri.getLastPathSegment() : DemoAppConstants.UNKNOWN_STATUS.toLowerCase()));
-    }
-
-    @Override
-    public void onError(String error) {
-        mStatusText.postValue("Error: " + error);
     }
 }
