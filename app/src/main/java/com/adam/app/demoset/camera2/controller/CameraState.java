@@ -27,30 +27,35 @@ import android.hardware.camera2.CaptureResult;
  * Interface for Camera States (State Pattern).
  */
 public interface CameraState {
-    void process(CaptureResult result, MyCameraController controller);
+    /**
+     * Processes the capture result.
+     * @param result The capture result
+     * @param context The state context
+     */
+    void process(CaptureResult result, CameraStateContext context);
 }
 
 class PreviewState implements CameraState {
     @Override
-    public void process(CaptureResult result, MyCameraController controller) {
+    public void process(CaptureResult result, CameraStateContext context) {
         // Do nothing in preview
     }
 }
 
 class WaitingLockState implements CameraState {
     @Override
-    public void process(CaptureResult result, MyCameraController controller) {
+    public void process(CaptureResult result, CameraStateContext context) {
         Integer afState = result.get(CaptureResult.CONTROL_AF_STATE);
         if (afState == null) {
-            controller.captureStillPicture();
+            context.captureStillPicture();
         } else if (CaptureResult.CONTROL_AF_STATE_FOCUSED_LOCKED == afState ||
                 CaptureResult.CONTROL_AF_STATE_NOT_FOCUSED_LOCKED == afState) {
             Integer aeState = result.get(CaptureResult.CONTROL_AE_STATE);
             if (aeState == null || aeState == CaptureResult.CONTROL_AE_STATE_CONVERGED) {
-                controller.setCameraState(new PictureTakenState());
-                controller.captureStillPicture();
+                context.setCameraState(new PictureTakenState());
+                context.captureStillPicture();
             } else {
-                controller.runPrecaptureSequence();
+                context.runPrecaptureSequence();
             }
         }
     }
@@ -58,30 +63,30 @@ class WaitingLockState implements CameraState {
 
 class WaitingPrecaptureState implements CameraState {
     @Override
-    public void process(CaptureResult result, MyCameraController controller) {
+    public void process(CaptureResult result, CameraStateContext context) {
         Integer aeState = result.get(CaptureResult.CONTROL_AE_STATE);
         if (aeState == null ||
                 aeState == CaptureResult.CONTROL_AE_STATE_PRECAPTURE ||
                 aeState == CaptureResult.CONTROL_AE_STATE_FLASH_REQUIRED) {
-            controller.setCameraState(new WaitingNonPrecaptureState());
+            context.setCameraState(new WaitingNonPrecaptureState());
         }
     }
 }
 
 class WaitingNonPrecaptureState implements CameraState {
     @Override
-    public void process(CaptureResult result, MyCameraController controller) {
+    public void process(CaptureResult result, CameraStateContext context) {
         Integer aeState = result.get(CaptureResult.CONTROL_AE_STATE);
         if (aeState == null || aeState != CaptureResult.CONTROL_AE_STATE_PRECAPTURE) {
-            controller.setCameraState(new PictureTakenState());
-            controller.captureStillPicture();
+            context.setCameraState(new PictureTakenState());
+            context.captureStillPicture();
         }
     }
 }
 
 class PictureTakenState implements CameraState {
     @Override
-    public void process(CaptureResult result, MyCameraController controller) {
+    public void process(CaptureResult result, CameraStateContext context) {
         // Picture already taken
     }
 }

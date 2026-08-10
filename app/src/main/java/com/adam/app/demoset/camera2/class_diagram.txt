@@ -1,0 +1,126 @@
+@startuml
+title Camera2 Demo Refactored Class Diagram
+
+package "Presentation Layer" {
+    class DemoCamera2Act2 {
+        - Camera2ViewModel mViewModel
+        + onCreate(Bundle)
+        + onResume()
+        - observeViewModel()
+    }
+
+    class Camera2ViewModel {
+        - CameraUseCaseBridge mUseCaseBridge
+        + startCameraThread()
+        + openCamera(Context, int)
+        + capturePicture()
+        + switchCamera(Context, boolean)
+        + onCaptureDone()
+        + onCleared()
+    }
+}
+
+package "Domain Layer" {
+    class CameraUseCaseBridge << (S,#FF7700) Singleton >> {
+        - ICameraRepository mRepository
+        + execute(CameraUseCase, Object...)
+    }
+
+    enum CameraUseCase {
+        START_THREAD
+        STOP_THREAD
+        OPEN_CAMERA
+        CLOSE_CAMERA
+        CAPTURE_PICTURE
+        SET_PREVIEW_CONTENT
+        CONFIGURE_TRANSFORM
+        REGISTER_CALLBACK
+        UNREGISTER_CALLBACK
+        {abstract} + execute(ICameraRepository, Object...)
+    }
+
+    interface ICameraRepository {
+        + startCameraThread()
+        + openCamera(Context, int)
+        + closeCamera()
+        + capturePicture()
+        + setPreviewContent(TextureView)
+        + configureTransform(int, int, Activity)
+        + registerCallback(CameraRepositoryCallback)
+        + unregisterCallback(CameraRepositoryCallback)
+    }
+
+    interface CameraRepositoryCallback {
+        + onCaptureDone()
+        + info(String)
+        + onDeviceStateError(int)
+        + getPath(): String
+        + onSaveImageComplete()
+    }
+}
+
+package "Data Layer" {
+    class CameraRepositoryImpl {
+        - ICameraController mCameraController
+        - Map<Callback, WrappedCallback> mCallbackMap
+        + openCamera(...)
+        + ...
+    }
+}
+
+package "Controller / Framework Wrapper" {
+    interface ICameraController {
+        + startCameraThread()
+        + openCamera(...)
+        + closeCamera()
+        + ...
+    }
+
+    interface CameraStateContext {
+        + setCameraState(CameraState)
+        + captureStillPicture()
+        + runPrecaptureSequence()
+        + unlockFocus()
+    }
+
+    class MyCameraController {
+        - CameraState mState
+        - WeakReference<CameraCallback> mCallbackRef
+        + openCamera(...)
+        + captureStillPicture()
+        + setCameraState(CameraState)
+    }
+
+    interface CameraState {
+        + process(CaptureResult, CameraStateContext)
+    }
+
+    class PreviewState
+    class WaitingLockState
+    class WaitingPrecaptureState
+    class PictureTakenState
+}
+
+' Relationships
+DemoCamera2Act2 --> Camera2ViewModel
+Camera2ViewModel --> CameraUseCaseBridge
+Camera2ViewModel ..|> CameraRepositoryCallback
+
+CameraUseCaseBridge --> ICameraRepository
+CameraUseCase ..> ICameraRepository : <<use>>
+
+CameraRepositoryImpl ..|> ICameraRepository
+CameraRepositoryImpl --> ICameraController
+
+MyCameraController ..|> ICameraController
+MyCameraController ..|> CameraStateContext
+MyCameraController *-- CameraState : manages
+
+CameraState ..> CameraStateContext : uses for transitions
+
+PreviewState ..|> CameraState
+WaitingLockState ..|> CameraState
+WaitingPrecaptureState ..|> CameraState
+PictureTakenState ..|> CameraState
+
+@enduml

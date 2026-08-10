@@ -31,17 +31,24 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.adam.app.demoset.R;
-import com.adam.app.demoset.camera2.controller.MyCameraController;
+import com.adam.app.demoset.camera2.domain.CameraRepositoryCallback;
+import com.adam.app.demoset.camera2.domain.CameraUseCase;
+import com.adam.app.demoset.camera2.domain.CameraUseCaseBridge;
 import com.adam.app.demoset.utils.Utils;
 
 import java.io.File;
 
+import javax.inject.Inject;
+
+import dagger.hilt.android.lifecycle.HiltViewModel;
+
 /**
  * ViewModel for Camera2 Demo.
  */
-public class Camera2ViewModel extends AndroidViewModel implements MyCameraController.CameraCallback {
+@HiltViewModel
+public class Camera2ViewModel extends AndroidViewModel implements CameraRepositoryCallback {
 
-    private final MyCameraController mCameraController;
+    private final CameraUseCaseBridge mUseCaseBridge;
 
     private final MutableLiveData<Integer> mLensFacing = new MutableLiveData<>(CameraCharacteristics.LENS_FACING_BACK);
     private final MutableLiveData<Boolean> mCaptureDone = new MutableLiveData<>(false);
@@ -52,31 +59,51 @@ public class Camera2ViewModel extends AndroidViewModel implements MyCameraContro
     private final MutableLiveData<Integer> mErrorEvent = new MutableLiveData<>();
     private final MutableLiveData<Boolean> mShowResultRequest = new MutableLiveData<>();
 
-    public Camera2ViewModel(@NonNull Application application) {
+    @Inject
+    public Camera2ViewModel(@NonNull Application application, CameraUseCaseBridge bridge) {
         super(application);
-        mCameraController = MyCameraController.getInstance();
-        mCameraController.registerCallback(this);
+        this.mUseCaseBridge = bridge;
+        mUseCaseBridge.execute(CameraUseCase.REGISTER_CALLBACK, this);
     }
 
     // --- Actions for Activity to call ---
 
-    public void startCameraThread() { mCameraController.startCameraThread(); }
-    public void stopCameraThread() { mCameraController.stopCameraThread(); }
+    public void startCameraThread() { 
+        mUseCaseBridge.execute(CameraUseCase.START_THREAD); 
+    }
+    
+    public void stopCameraThread() { 
+        mUseCaseBridge.execute(CameraUseCase.STOP_THREAD); 
+    }
 
     public void openCamera(Context context, int facing) {
         mLensFacing.setValue(facing);
-        mCameraController.openCamera(context, facing);
+        mUseCaseBridge.execute(CameraUseCase.OPEN_CAMERA, context, facing);
     }
 
-    public void closeCamera() { mCameraController.closeCamera(); }
-    public void capturePicture() { mCameraController.capturePicture(); }
+    public void closeCamera() { 
+        mUseCaseBridge.execute(CameraUseCase.CLOSE_CAMERA); 
+    }
+    
+    public void capturePicture() { 
+        mUseCaseBridge.execute(CameraUseCase.CAPTURE_PICTURE); 
+    }
+    
     public void performShowResult() { mShowResultRequest.setValue(true); }
+
+    public void setPreviewContent(android.view.TextureView view) {
+        mUseCaseBridge.execute(CameraUseCase.SET_PREVIEW_CONTENT, view);
+    }
+
+    public void configureTransform(int width, int height, android.app.Activity activity) {
+        mUseCaseBridge.execute(CameraUseCase.CONFIGURE_TRANSFORM, width, height, activity);
+    }
 
     public void switchCamera(Context context, boolean isFront) {
         int facing = isFront ? CameraCharacteristics.LENS_FACING_FRONT : CameraCharacteristics.LENS_FACING_BACK;
         mLensFacing.setValue(facing);
-        mCameraController.closeCamera();
-        mCameraController.openCamera(context, facing);
+        mUseCaseBridge.execute(CameraUseCase.CLOSE_CAMERA);
+        mUseCaseBridge.execute(CameraUseCase.OPEN_CAMERA, context, facing);
     }
 
     // --- LiveData for Activity to observe ---
@@ -90,7 +117,7 @@ public class Camera2ViewModel extends AndroidViewModel implements MyCameraContro
 
     public void resetShowResultRequest() { mShowResultRequest.setValue(false); }
 
-    // --- Controller Callbacks ---
+    // --- Repository Callbacks ---
 
     @Override
     public void onCaptureDone() {
@@ -124,4 +151,10 @@ public class Camera2ViewModel extends AndroidViewModel implements MyCameraContro
     }
 
     public void resetCaptureDone() { mCaptureDone.setValue(false); }
+
+    @Override
+    protected void onCleared() {
+        super.onCleared();
+        mUseCaseBridge.execute(CameraUseCase.UNREGISTER_CALLBACK, this);
+    }
 }

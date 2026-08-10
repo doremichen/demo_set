@@ -42,8 +42,9 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.databinding.DataBindingUtil;
 import androidx.lifecycle.ViewModelProvider;
 
+import dagger.hilt.android.AndroidEntryPoint;
+
 import com.adam.app.demoset.R;
-import com.adam.app.demoset.camera2.controller.MyCameraController;
 import com.adam.app.demoset.camera2.viewmodel.Camera2ViewModel;
 import com.adam.app.demoset.databinding.ActivityDemoCamera2Act2Binding;
 import com.adam.app.demoset.utils.DemoAppConstants;
@@ -55,6 +56,7 @@ import java.io.File;
 /**
  * Demo Camera2 Activity.
  */
+@AndroidEntryPoint
 public class DemoCamera2Act2 extends AppCompatActivity {
 
     public static final int REQUEST_CAMERA_PERMISSION_CODE = 0x1357;
@@ -76,7 +78,7 @@ public class DemoCamera2Act2 extends AppCompatActivity {
 
         @Override
         public void onSurfaceTextureSizeChanged(@NonNull SurfaceTexture surface, int width, int height) {
-            MyCameraController.getInstance().configureTransform(width, height, DemoCamera2Act2.this);
+            mViewModel.configureTransform(width, height, DemoCamera2Act2.this);
         }
 
         @Override
@@ -103,7 +105,7 @@ public class DemoCamera2Act2 extends AppCompatActivity {
         });
 
         UIUtils.hideSystemBar(getWindow());
-        MyCameraController.getInstance().setPreviewContent(mBinding.textureViewAct2);
+        mViewModel.setPreviewContent(mBinding.textureViewAct2);
 
         if (Utils.askPermission(this, CAMERA_PERMISSION, REQUEST_CAMERA_PERMISSION_CODE)) {
             mCanOpenCamera = true;

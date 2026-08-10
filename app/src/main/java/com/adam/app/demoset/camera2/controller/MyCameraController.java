@@ -50,7 +50,6 @@ import android.view.TextureView;
 import androidx.annotation.NonNull;
 
 import com.adam.app.demoset.utils.DemoAppConstants;
-import com.adam.app.demoset.utils.Utils;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -64,10 +63,14 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
 /**
  * Controller for Camera2 operations.
  */
-public final class MyCameraController {
+@Singleton
+public final class MyCameraController implements ICameraController, CameraStateContext {
 
     private static final String TAG = "MyCameraController";
     private static final String THREAD_NAME = DemoAppConstants.THREAD_NAME_CAMERA;
@@ -88,28 +91,25 @@ public final class MyCameraController {
 
     private CameraState mState = new PreviewState();
     private boolean mFlashSupported;
-    private CameraCallback mCallback;
+    private WeakReference<CameraCallback> mCallbackRef;
 
-    private MyCameraController() {}
+    @Inject
+    public MyCameraController() {}
 
-    private static class Holder {
-        private static final MyCameraController INSTANCE = new MyCameraController();
-    }
-
-    public static MyCameraController getInstance() {
-        return Holder.INSTANCE;
-    }
-
+    @Override
     public void setCameraState(CameraState state) {
         this.mState = state;
     }
 
+    @Override
     public void startCameraThread() {
+        if (mBackgroundThread != null) return;
         mBackgroundThread = new HandlerThread(THREAD_NAME);
         mBackgroundThread.start();
         mBackgroundHandler = new Handler(mBackgroundThread.getLooper());
     }
 
+    @Override
     public void stopCameraThread() {
         if (mBackgroundThread != null) {
             mBackgroundThread.quitSafely();
@@ -124,6 +124,7 @@ public final class MyCameraController {
     }
 
     @SuppressLint("MissingPermission")
+    @Override
     public void openCamera(Context context, int lensFacing) {
         CameraManager manager = (CameraManager) context.getSystemService(Context.CAMERA_SERVICE);
         try {
@@ -219,10 +220,12 @@ public final class MyCameraController {
 
         @Override
         public void onConfigureFailed(@NonNull CameraCaptureSession session) {
-            if (mCallback != null) mCallback.info("Configuration failed");
+            CameraCallback callback = getCallback();
+            if (callback != null) callback.info("Configuration failed");
         }
     };
 
+    @Override
     public void configureTransform(int viewWidth, int viewHeight, Activity activity) {
         TextureView textureView = getTextureView();
         if (null == textureView || null == mPreviewSize || null == activity) return;
@@ -263,6 +266,7 @@ public final class MyCameraController {
         }
     }
 
+    @Override
     public void captureStillPicture() {
         try {
             if (null == mCameraDevice) return;
@@ -277,7 +281,8 @@ public final class MyCameraController {
             mCaptureSession.capture(captureBuilder.build(), new CameraCaptureSession.CaptureCallback() {
                 @Override
                 public void onCaptureCompleted(@NonNull CameraCaptureSession session, @NonNull CaptureRequest request, @NonNull TotalCaptureResult result) {
-                    if (mCallback != null) mCallback.onCaptureDone();
+                    CameraCallback callback = getCallback();
+                    if (callback != null) callback.onCaptureDone();
                     unlockFocus();
                 }
             }, null);
@@ -286,7 +291,8 @@ public final class MyCameraController {
         }
     }
 
-    private void unlockFocus() {
+    @Override
+    public void unlockFocus() {
         try {
             mPreviewRequestBuilder.set(CaptureRequest.CONTROL_AF_TRIGGER, CameraMetadata.CONTROL_AF_TRIGGER_CANCEL);
             setAutoFlash(mPreviewRequestBuilder);
@@ -298,6 +304,7 @@ public final class MyCameraController {
         }
     }
 
+    @Override
     public void runPrecaptureSequence() {
         try {
             mPreviewRequestBuilder.set(CaptureRequest.CONTROL_AE_PRECAPTURE_TRIGGER, CaptureRequest.CONTROL_AE_PRECAPTURE_TRIGGER_START);
@@ -314,6 +321,7 @@ public final class MyCameraController {
         }
     }
 
+    @Override
     public void closeCamera() {
         if (null != mCaptureSession) { mCaptureSession.close(); mCaptureSession = null; }
         if (null != mCameraDevice) { mCameraDevice.close(); mCameraDevice = null; }
@@ -337,7 +345,8 @@ public final class MyCameraController {
         public void onError(@NonNull CameraDevice cameraDevice, int error) {
             cameraDevice.close();
             mCameraDevice = null;
-            if (mCallback != null) mCallback.onDeviceStateError(error);
+            CameraCallback callback = getCallback();
+            if (callback != null) callback.onDeviceStateError(error);
         }
     };
 
@@ -356,7 +365,8 @@ public final class MyCameraController {
     private final ImageReader.OnImageAvailableListener mOnImageAvailableListener = new ImageReader.OnImageAvailableListener() {
         @Override
         public void onImageAvailable(ImageReader reader) {
-            String path = mCallback != null ? mCallback.getPath() : null;
+            CameraCallback callback = getCallback();
+            String path = callback != null ? callback.getPath() : null;
             if (path == null) return;
             try (Image image = reader.acquireLatestImage(); OutputStream output = new FileOutputStream(new File(path))) {
                 if (image == null) return;
@@ -364,13 +374,14 @@ public final class MyCameraController {
                 byte[] bytes = new byte[buffer.remaining()];
                 buffer.get(bytes);
                 output.write(bytes);
-                if (mCallback != null) mCallback.onSaveImageComplete();
+                if (callback != null) callback.onSaveImageComplete();
             } catch (IOException e) {
                 Log.e(TAG, "Error saving image", e);
             }
         }
     };
 
+    @Override
     public void setPreviewContent(TextureView view) {
         mTextureViewRef = new WeakReference<>(view);
     }
@@ -379,10 +390,23 @@ public final class MyCameraController {
         return mTextureViewRef != null ? mTextureViewRef.get() : null;
     }
 
+    @Override
     public void registerCallback(CameraCallback callback) {
-        mCallback = callback;
+        mCallbackRef = new WeakReference<>(callback);
     }
 
+    @Override
+    public void unregisterCallback(CameraCallback callback) {
+        if (mCallbackRef != null && mCallbackRef.get() == callback) {
+            mCallbackRef = null;
+        }
+    }
+
+    private CameraCallback getCallback() {
+        return mCallbackRef != null ? mCallbackRef.get() : null;
+    }
+
+    @Override
     public void capturePicture() {
         try {
             mPreviewRequestBuilder.set(CaptureRequest.CONTROL_AF_TRIGGER, CameraMetadata.CONTROL_AF_TRIGGER_START);
@@ -408,6 +432,9 @@ public final class MyCameraController {
         return choices[0];
     }
 
+    /**
+     * Camera Callback interface.
+     */
     public interface CameraCallback {
         void onCaptureDone();
         void info(String str);

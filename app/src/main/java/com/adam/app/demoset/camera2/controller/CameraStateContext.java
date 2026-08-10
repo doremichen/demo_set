@@ -23,10 +23,27 @@ package com.adam.app.demoset.camera2.controller;
 
 /**
  * Interface to manage camera state transitions (Context part of State Pattern).
+ * This interface defines operations internal to the state machine.
  */
 public interface CameraStateContext {
-    void setState(CameraState state);
+    /**
+     * Updates the current camera state.
+     * @param state The new state
+     */
+    void setCameraState(CameraState state);
+
+    /**
+     * Triggers the actual image capture.
+     */
     void captureStillPicture();
+
+    /**
+     * Runs the AE precapture sequence.
+     */
     void runPrecaptureSequence();
+
+    /**
+     * Unlocks the focus and returns to preview.
+     */
     void unlockFocus();
 }

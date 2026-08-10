@@ -36,9 +36,14 @@ This document defines the coding standards and architectural guidelines for the 
 - **Pattern**: Follow **Clean Architecture + MVVM (Model-View-ViewModel)**.
 - **Layers**:
     - **Domain**: Pure logic, Use Cases, and Repository Interfaces.
+        - **UseCase Consolidation**: Avoid creating excessive UseCase classes for related features. Encapsulate related actions into an **Enum-based UseCase** pattern and use a **Bridge** module to provide Hilt-injected dependencies.
     - **Data**: Implementation of repositories, API clients, and DB access.
+        - **Repository Responsibility**: Repositories must only be responsible to UseCases. They should not be directly accessed by ViewModels or other layers.
     - **Presentation**: UI, Adapters, and ViewModels.
-- **Dependency Injection**: Use **Google Hilt** for all dependency management.
+        - **ViewModel Interaction**: ViewModels should only issue commands to UseCases and observe results via LiveData/Flow.
+- **Dependency Injection**: 
+    - Use **Google Hilt** for all dependency management.
+    - Prefer `@Binds` over `@Provides` when mapping implementation to interface to reduce generated code size and improve build performance.
 - **Modularization**: Support **Static Modularization** (independent feature libraries) to ensure decoupling.
 
 ## 5. Design Patterns
