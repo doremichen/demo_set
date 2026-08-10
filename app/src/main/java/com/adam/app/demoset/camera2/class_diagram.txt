@@ -1,22 +1,14 @@
 @startuml
-title Camera2 Demo Refactored Class Diagram
+title Camera2 Demo Refactored Class Diagram (Visitor + State Machine)
 
 package "Presentation Layer" {
     class DemoCamera2Act2 {
         - Camera2ViewModel mViewModel
-        + onCreate(Bundle)
-        + onResume()
-        - observeViewModel()
     }
 
     class Camera2ViewModel {
         - CameraUseCaseBridge mUseCaseBridge
-        + startCameraThread()
-        + openCamera(Context, int)
-        + capturePicture()
-        + switchCamera(Context, boolean)
         + onCaptureDone()
-        + onCleared()
     }
 }
 
@@ -27,72 +19,57 @@ package "Domain Layer" {
     }
 
     enum CameraUseCase {
-        START_THREAD
-        STOP_THREAD
-        OPEN_CAMERA
-        CLOSE_CAMERA
-        CAPTURE_PICTURE
-        SET_PREVIEW_CONTENT
-        CONFIGURE_TRANSFORM
-        REGISTER_CALLBACK
-        UNREGISTER_CALLBACK
-        {abstract} + execute(ICameraRepository, Object...)
+        ...
+        + execute(ICameraRepository, Object...)
     }
 
     interface ICameraRepository {
-        + startCameraThread()
-        + openCamera(Context, int)
-        + closeCamera()
+        + openCamera()
         + capturePicture()
-        + setPreviewContent(TextureView)
-        + configureTransform(int, int, Activity)
-        + registerCallback(CameraRepositoryCallback)
-        + unregisterCallback(CameraRepositoryCallback)
     }
 
     interface CameraRepositoryCallback {
         + onCaptureDone()
-        + info(String)
-        + onDeviceStateError(int)
-        + getPath(): String
-        + onSaveImageComplete()
     }
 }
 
 package "Data Layer" {
     class CameraRepositoryImpl {
         - ICameraController mCameraController
-        - Map<Callback, WrappedCallback> mCallbackMap
         + openCamera(...)
-        + ...
     }
 }
 
-package "Controller / Framework Wrapper" {
-    interface ICameraController {
-        + startCameraThread()
+package "Controller / Hardware Wrapper" {
+    interface ICameraController << (E,#55FF55) Element >> {
         + openCamera(...)
-        + closeCamera()
-        + ...
-    }
-
-    interface CameraStateContext {
-        + setCameraState(CameraState)
-        + captureStillPicture()
-        + runPrecaptureSequence()
-        + unlockFocus()
+        + accept(CameraState, CaptureResult)
+        + doCaptureStillPicture()
+        + doRunPrecaptureSequence()
+        + doUnlockFocus()
     }
 
     class MyCameraController {
-        - CameraState mState
-        - WeakReference<CameraCallback> mCallbackRef
-        + openCamera(...)
-        + captureStillPicture()
-        + setCameraState(CameraState)
+        - ICameraStateMachine mStateMachine
+        + accept(CameraState, CaptureResult)
+        + doCaptureStillPicture()
     }
 
-    interface CameraState {
-        + process(CaptureResult, CameraStateContext)
+    interface ICameraStateMachine << (H,#5555FF) Handler >> {
+        + setController(ICameraController)
+        + processResult(CaptureResult)
+        + transitionTo(CameraState)
+        + reset()
+    }
+
+    class CameraStateMachineImpl {
+        - ICameraController mController
+        - CameraState mState
+        + processResult(CaptureResult)
+    }
+
+    interface CameraState << (V,#FF5555) Visitor >> {
+        + visit(ICameraController, ICameraStateMachine, CaptureResult)
     }
 
     class PreviewState
@@ -113,10 +90,14 @@ CameraRepositoryImpl ..|> ICameraRepository
 CameraRepositoryImpl --> ICameraController
 
 MyCameraController ..|> ICameraController
-MyCameraController ..|> CameraStateContext
-MyCameraController *-- CameraState : manages
+MyCameraController --> ICameraStateMachine
 
-CameraState ..> CameraStateContext : uses for transitions
+CameraStateMachineImpl ..|> ICameraStateMachine
+CameraStateMachineImpl *-- CameraState : manages
+CameraStateMachineImpl --> ICameraController : visited element
+
+CameraState ..> ICameraController : visits to execute actions
+CameraState ..> ICameraStateMachine : requests transitions
 
 PreviewState ..|> CameraState
 WaitingLockState ..|> CameraState

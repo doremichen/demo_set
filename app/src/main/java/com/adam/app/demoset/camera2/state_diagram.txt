@@ -1,0 +1,38 @@
+@startuml
+title Camera2 Capture Flow State Diagram
+
+[*] --> PreviewState : Initial / startPreview()
+
+state PreviewState {
+  PreviewState : Waiting for user action
+}
+
+state WaitingLockState {
+  WaitingLockState : AF Triggered
+  WaitingLockState : Checking AF/AE Convergence
+}
+
+state WaitingPrecaptureState {
+  WaitingPrecaptureState : AE Precapture Triggered
+}
+
+state WaitingNonPrecaptureState {
+  WaitingNonPrecaptureState : Waiting for AE Precapture to finish
+}
+
+state PictureTakenState {
+  PictureTakenState : Trigger Still Capture
+}
+
+PreviewState --> WaitingLockState : capturePicture()
+
+WaitingLockState --> PictureTakenState : AF Focused & AE Converged
+WaitingLockState --> WaitingPrecaptureState : AF Focused & AE needs precapture
+WaitingLockState --> PictureTakenState : afState == null (Device not supporting AF)
+
+WaitingPrecaptureState --> WaitingNonPrecaptureState : AE state is PRECAPTURE / FLASH_REQUIRED
+WaitingNonPrecaptureState --> PictureTakenState : AE state is NOT PRECAPTURE
+
+PictureTakenState --> PreviewState : reset() / onCaptureCompleted / unlockFocus()
+
+@enduml

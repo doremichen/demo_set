@@ -23,10 +23,11 @@ package com.adam.app.demoset.camera2.controller;
 
 import android.app.Activity;
 import android.content.Context;
+import android.hardware.camera2.CaptureResult;
 import android.view.TextureView;
 
 /**
- * Interface for Camera Controller.
+ * Interface for Camera Controller (The Element in Visitor Pattern).
  */
 public interface ICameraController {
     void startCameraThread();
@@ -38,4 +39,18 @@ public interface ICameraController {
     void configureTransform(int width, int height, Activity activity);
     void registerCallback(MyCameraController.CameraCallback callback);
     void unregisterCallback(MyCameraController.CameraCallback callback);
+
+    // --- Element methods ---
+    
+    /**
+     * Accepts a state visitor to perform actions on the controller.
+     * @param visitor The state visitor
+     * @param result The capture result to process
+     */
+    void accept(CameraState visitor, CaptureResult result);
+    
+    // Hard actions that visitor can trigger
+    void doCaptureStillPicture();
+    void doRunPrecaptureSequence();
+    void doUnlockFocus();
 }

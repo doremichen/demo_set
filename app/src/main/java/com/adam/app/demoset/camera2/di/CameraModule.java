@@ -21,7 +21,9 @@
  */
 package com.adam.app.demoset.camera2.di;
 
+import com.adam.app.demoset.camera2.controller.CameraStateMachineImpl;
 import com.adam.app.demoset.camera2.controller.ICameraController;
+import com.adam.app.demoset.camera2.controller.ICameraStateMachine;
 import com.adam.app.demoset.camera2.controller.MyCameraController;
 import com.adam.app.demoset.camera2.data.CameraRepositoryImpl;
 import com.adam.app.demoset.camera2.domain.ICameraRepository;
@@ -30,6 +32,7 @@ import javax.inject.Singleton;
 
 import dagger.Binds;
 import dagger.Module;
+import dagger.Provides;
 import dagger.hilt.InstallIn;
 import dagger.hilt.components.SingletonComponent;
 
@@ -47,4 +50,8 @@ public abstract class CameraModule {
     @Binds
     @Singleton
     public abstract ICameraController bindCameraController(MyCameraController impl);
+
+    @Binds
+    @Singleton
+    public abstract ICameraStateMachine bindCameraStateMachine(CameraStateMachineImpl impl);
 }

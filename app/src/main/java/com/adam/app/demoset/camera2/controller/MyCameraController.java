@@ -67,15 +67,17 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 /**
- * Controller for Camera2 operations.
+ * Controller for Camera2 operations. Implements Element in Visitor Pattern.
  */
 @Singleton
-public final class MyCameraController implements ICameraController, CameraStateContext {
+public final class MyCameraController implements ICameraController {
 
     private static final String TAG = "MyCameraController";
     private static final String THREAD_NAME = DemoAppConstants.THREAD_NAME_CAMERA;
     private static final int MAX_PREVIEW_WIDTH = 1920;
     private static final int MAX_PREVIEW_HEIGHT = 1080;
+
+    private final ICameraStateMachine mStateMachine;
 
     private WeakReference<TextureView> mTextureViewRef;
     private HandlerThread mBackgroundThread;
@@ -89,16 +91,18 @@ public final class MyCameraController implements ICameraController, CameraStateC
     private ImageReader mImageReader;
     private int mSensorOrientation = 0;
 
-    private CameraState mState = new PreviewState();
     private boolean mFlashSupported;
     private WeakReference<CameraCallback> mCallbackRef;
 
     @Inject
-    public MyCameraController() {}
+    public MyCameraController(ICameraStateMachine stateMachine) {
+        this.mStateMachine = stateMachine;
+        this.mStateMachine.setController(this);
+    }
 
     @Override
-    public void setCameraState(CameraState state) {
-        this.mState = state;
+    public void accept(CameraState visitor, CaptureResult result) {
+        visitor.visit(this, mStateMachine, result);
     }
 
     @Override
@@ -267,7 +271,7 @@ public final class MyCameraController implements ICameraController, CameraStateC
     }
 
     @Override
-    public void captureStillPicture() {
+    public void doCaptureStillPicture() {
         try {
             if (null == mCameraDevice) return;
             final CaptureRequest.Builder captureBuilder = mCameraDevice.createCaptureRequest(CameraDevice.TEMPLATE_STILL_CAPTURE);
@@ -283,7 +287,7 @@ public final class MyCameraController implements ICameraController, CameraStateC
                 public void onCaptureCompleted(@NonNull CameraCaptureSession session, @NonNull CaptureRequest request, @NonNull TotalCaptureResult result) {
                     CameraCallback callback = getCallback();
                     if (callback != null) callback.onCaptureDone();
-                    unlockFocus();
+                    mStateMachine.reset();
                 }
             }, null);
         } catch (CameraAccessException e) {
@@ -292,12 +296,11 @@ public final class MyCameraController implements ICameraController, CameraStateC
     }
 
     @Override
-    public void unlockFocus() {
+    public void doUnlockFocus() {
         try {
             mPreviewRequestBuilder.set(CaptureRequest.CONTROL_AF_TRIGGER, CameraMetadata.CONTROL_AF_TRIGGER_CANCEL);
             setAutoFlash(mPreviewRequestBuilder);
             mCaptureSession.capture(mPreviewRequestBuilder.build(), mCaptureCallback, mBackgroundHandler);
-            mState = new PreviewState();
             mCaptureSession.setRepeatingRequest(mPreviewRequest, mCaptureCallback, mBackgroundHandler);
         } catch (CameraAccessException e) {
             Log.e(TAG, "Error unlocking focus", e);
@@ -305,10 +308,9 @@ public final class MyCameraController implements ICameraController, CameraStateC
     }
 
     @Override
-    public void runPrecaptureSequence() {
+    public void doRunPrecaptureSequence() {
         try {
             mPreviewRequestBuilder.set(CaptureRequest.CONTROL_AE_PRECAPTURE_TRIGGER, CaptureRequest.CONTROL_AE_PRECAPTURE_TRIGGER_START);
-            mState = new WaitingPrecaptureState();
             mCaptureSession.capture(mPreviewRequestBuilder.build(), mCaptureCallback, mBackgroundHandler);
         } catch (CameraAccessException e) {
             Log.e(TAG, "Error running precapture sequence", e);
@@ -353,12 +355,12 @@ public final class MyCameraController implements ICameraController, CameraStateC
     private final CameraCaptureSession.CaptureCallback mCaptureCallback = new CameraCaptureSession.CaptureCallback() {
         @Override
         public void onCaptureProgressed(@NonNull CameraCaptureSession session, @NonNull CaptureRequest request, @NonNull CaptureResult partialResult) {
-            mState.process(partialResult, MyCameraController.this);
+            mStateMachine.processResult(partialResult);
         }
 
         @Override
         public void onCaptureCompleted(@NonNull CameraCaptureSession session, @NonNull CaptureRequest request, @NonNull TotalCaptureResult result) {
-            mState.process(result, MyCameraController.this);
+            mStateMachine.processResult(result);
         }
     };
 
@@ -410,7 +412,7 @@ public final class MyCameraController implements ICameraController, CameraStateC
     public void capturePicture() {
         try {
             mPreviewRequestBuilder.set(CaptureRequest.CONTROL_AF_TRIGGER, CameraMetadata.CONTROL_AF_TRIGGER_START);
-            mState = new WaitingLockState();
+            mStateMachine.transitionTo(new WaitingLockState());
             mCaptureSession.capture(mPreviewRequestBuilder.build(), mCaptureCallback, mBackgroundHandler);
         } catch (CameraAccessException e) {
             Log.e(TAG, "Error locking focus", e);

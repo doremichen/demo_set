@@ -350,12 +350,28 @@ The Private Space module demonstrates a high-maturity implementation of **Sandbo
 
 ---
 
+# 🔥 Highlight: Camera2 & State-Visitor Architecture
+
+The Camera2 module demonstrates a sophisticated implementation of **Advanced Design Patterns** to manage the complexity of the Android Camera2 API:
+
+*   **Clean Architecture (MVVM + Domain + Data)**: A strict separation where the UI (Activity) only knows about the ViewModel, and the ViewModel only knows about the Domain Layer (UseCases).
+*   **Enum-based UseCase Bridge**: Instead of bloating the project with dozens of individual UseCase classes, all camera actions (Open, Capture, etc.) are consolidated into a single `CameraUseCase` Enum. A **Bridge** module provides Hilt-injected dependencies to the static Enum actions at runtime.
+*   **Visitor Pattern**:
+    *   **Visitor (`CameraState`)**: Encapsulates the logic for different camera states (Preview, WaitingLock, PictureTaken).
+    *   **Element (`ICameraController`)**: Provides atomic hardware operations (doCapture, doUnlockFocus) and accepts Visitors to perform state-specific actions.
+*   **Decoupled State Machine**: A dedicated `ICameraStateMachine` handler manages state transitions and lifecycle, separating the "logic of the flow" from the "hardware execution".
+*   **Memory Safety**: Complete prevention of memory leaks using `WeakReference` for callbacks and lifecycle-aware unregistration in the ViewModel.
+*   **Hilt @Binds Integration**: Utilizes the `@Binds` pattern to map implementations to interfaces, improving build performance and maintaining a clean dependency graph.
+
+---
+
 # 🏗️ Design Principles
 
-* **Separation of Concerns**
+* **Separation of Concerns (SRP)**
 * **Dependency Flow Control (DIP)**
 * **MVVM Pattern**
-* **Reactive UI Updates**
+* **State Machine & Visitor Pattern** (Advanced Camera Flow)
+* **Reactive UI Updates (UDF)**
 * **System-level abstraction**
 
 ---
@@ -364,8 +380,9 @@ The Private Space module demonstrates a high-maturity implementation of **Sandbo
 
 * Background task scheduling
 * Cross-process communication
-* Hardware interaction
+* Hardware interaction (Camera2, BLE, USB)
 * Native performance integration
+* **Advanced Camera State Management**
 * **Advanced Data Persistence & Encryption**
 ---
 

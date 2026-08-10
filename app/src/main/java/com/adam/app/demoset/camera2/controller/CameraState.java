@@ -24,38 +24,43 @@ package com.adam.app.demoset.camera2.controller;
 import android.hardware.camera2.CaptureResult;
 
 /**
- * Interface for Camera States (State Pattern).
+ * Interface for Camera States (The Visitor in Visitor Pattern).
  */
 public interface CameraState {
     /**
-     * Processes the capture result.
+     * Visits the controller to perform actions based on the capture result.
+     * @param controller The camera controller
+     * @param stateMachine The state machine handler
      * @param result The capture result
-     * @param context The state context
      */
-    void process(CaptureResult result, CameraStateContext context);
+    void visit(ICameraController controller, ICameraStateMachine stateMachine, CaptureResult result);
 }
 
 class PreviewState implements CameraState {
     @Override
-    public void process(CaptureResult result, CameraStateContext context) {
+    public void visit(ICameraController controller, ICameraStateMachine stateMachine, CaptureResult result) {
         // Do nothing in preview
     }
 }
 
 class WaitingLockState implements CameraState {
     @Override
-    public void process(CaptureResult result, CameraStateContext context) {
+    public void visit(ICameraController controller, ICameraStateMachine stateMachine, CaptureResult result) {
         Integer afState = result.get(CaptureResult.CONTROL_AF_STATE);
         if (afState == null) {
-            context.captureStillPicture();
-        } else if (CaptureResult.CONTROL_AF_STATE_FOCUSED_LOCKED == afState ||
+            controller.doCaptureStillPicture();
+            return;
+        }
+
+        if (CaptureResult.CONTROL_AF_STATE_FOCUSED_LOCKED == afState ||
                 CaptureResult.CONTROL_AF_STATE_NOT_FOCUSED_LOCKED == afState) {
             Integer aeState = result.get(CaptureResult.CONTROL_AE_STATE);
             if (aeState == null || aeState == CaptureResult.CONTROL_AE_STATE_CONVERGED) {
-                context.setCameraState(new PictureTakenState());
-                context.captureStillPicture();
+                stateMachine.transitionTo(new PictureTakenState());
+                controller.doCaptureStillPicture();
             } else {
-                context.runPrecaptureSequence();
+                stateMachine.transitionTo(new WaitingPrecaptureState());
+                controller.doRunPrecaptureSequence();
             }
         }
     }
@@ -63,30 +68,30 @@ class WaitingLockState implements CameraState {
 
 class WaitingPrecaptureState implements CameraState {
     @Override
-    public void process(CaptureResult result, CameraStateContext context) {
+    public void visit(ICameraController controller, ICameraStateMachine stateMachine, CaptureResult result) {
         Integer aeState = result.get(CaptureResult.CONTROL_AE_STATE);
         if (aeState == null ||
                 aeState == CaptureResult.CONTROL_AE_STATE_PRECAPTURE ||
                 aeState == CaptureResult.CONTROL_AE_STATE_FLASH_REQUIRED) {
-            context.setCameraState(new WaitingNonPrecaptureState());
+            stateMachine.transitionTo(new WaitingNonPrecaptureState());
         }
     }
 }
 
 class WaitingNonPrecaptureState implements CameraState {
     @Override
-    public void process(CaptureResult result, CameraStateContext context) {
+    public void visit(ICameraController controller, ICameraStateMachine stateMachine, CaptureResult result) {
         Integer aeState = result.get(CaptureResult.CONTROL_AE_STATE);
         if (aeState == null || aeState != CaptureResult.CONTROL_AE_STATE_PRECAPTURE) {
-            context.setCameraState(new PictureTakenState());
-            context.captureStillPicture();
+            stateMachine.transitionTo(new PictureTakenState());
+            controller.doCaptureStillPicture();
         }
     }
 }
 
 class PictureTakenState implements CameraState {
     @Override
-    public void process(CaptureResult result, CameraStateContext context) {
+    public void visit(ICameraController controller, ICameraStateMachine stateMachine, CaptureResult result) {
         // Picture already taken
     }
 }
