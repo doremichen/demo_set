@@ -1,5 +1,23 @@
 # 📱 DemoSet – Android Architecture & System Lab
 
+[![Version](https://img.shields.io/badge/Version-v1.0.0-blue.svg)](https://github.com/)
+[![Min SDK](https://img.shields.io/badge/Min%20SDK-24-brightgreen.svg)](https://developer.android.com)
+[![Target SDK](https://img.shields.io/badge/Target%20SDK-35-green.svg)](https://developer.android.com)
+[![Last Updated](https://img.shields.io/badge/Last%20Updated-2025--02--23-orange.svg)](https://github.com/)
+
+## 📋 Document Control Information
+
+| Attribute | Details |
+| :--- | :--- |
+| **Document Version** | `v1.0.0` |
+| **App Version** | `v1.0` (`versionCode: 1`) |
+| **Last Updated** | `2025-02-23` |
+| **Maintainer** | Adam Chen |
+| **Compatibility** | Android API 24+ (Target API 35, NDK 27) |
+| **Status** | 🟢 Active Maintenance |
+
+---
+
 DemoSet is a comprehensive Android laboratory project that demonstrates **modern Android development**, **system-level APIs**, and **cross-layer architecture design**.
 
 This project is designed not only as a collection of demos, but as an **architecture reference** for real-world Android applications.

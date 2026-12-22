@@ -1,0 +1,220 @@
+@startuml
+title Camera2 Module Class Design Diagram (Clean Architecture + MVVM + State Machine + Visitor Pattern)
+
+skinparam componentStyle uml2
+skinparam packageStyle rectangle
+
+package "Presentation Layer (UI)" {
+    class DemoCamera2Act2 {
+        - ActivityDemoCamera2Act2Binding mBinding
+        - Camera2ViewModel mViewModel
+        - boolean mCanOpenCamera
+        + onCreate(Bundle)
+        + onResume()
+        + onPause()
+        + onDestroy()
+        - observeViewModel()
+        - onResult()
+    }
+
+    class Camera2ViewModel {
+        - CameraUseCaseBridge mUseCaseBridge
+        - MutableLiveData<Integer> mLensFacing
+        - MutableLiveData<Boolean> mCaptureDone
+        - MutableLiveData<String> mFilePath
+        - MutableLiveData<Integer> mToastEvent
+        - MutableLiveData<Integer> mErrorEvent
+        - MutableLiveData<Boolean> mShowResultRequest
+        + startCameraThread()
+        + stopCameraThread()
+        + openCamera(Context, int)
+        + closeCamera()
+        + capturePicture()
+        + switchCamera(Context, boolean)
+        + setPreviewContent(TextureView)
+        + configureTransform(int, int, Activity)
+        + getToastEvent(): LiveData<Integer>
+        + getErrorEvent(): LiveData<Integer>
+        # onCleared()
+    }
+}
+
+package "Application Layer (Use Cases)" {
+    class CameraUseCaseBridge << (S,#FF7700) Singleton >> {
+        - ICameraRepository mRepository
+        + CameraUseCaseBridge(ICameraRepository)
+        + execute(CameraUseCase, Object...)
+    }
+
+    enum CameraUseCase {
+        START_THREAD
+        STOP_THREAD
+        OPEN_CAMERA
+        CLOSE_CAMERA
+        CAPTURE_PICTURE
+        SET_PREVIEW_CONTENT
+        CONFIGURE_TRANSFORM
+        REGISTER_CALLBACK
+        UNREGISTER_CALLBACK
+        {abstract} + execute(ICameraRepository, Object...)
+    }
+}
+
+package "Domain Layer (Contracts)" {
+    interface ICameraRepository {
+        + startCameraThread()
+        + stopCameraThread()
+        + openCamera(Context, int)
+        + closeCamera()
+        + capturePicture()
+        + setPreviewContent(TextureView)
+        + configureTransform(int, int, Activity)
+        + registerCallback(CameraRepositoryCallback)
+        + unregisterCallback(CameraRepositoryCallback)
+    }
+
+    interface CameraRepositoryCallback {
+        + onCaptureDone()
+        + info(String)
+        + onDeviceStateError(int)
+        + getPath(): String
+        + onSaveImageComplete()
+    }
+}
+
+package "Infrastructure Layer (Data)" {
+    class CameraRepositoryImpl {
+        - ICameraController mCameraController
+        - Map<CameraRepositoryCallback, CameraCallback> mCallbackMap
+        + CameraRepositoryImpl(ICameraController)
+        + startCameraThread()
+        + stopCameraThread()
+        + openCamera(Context, int)
+        + closeCamera()
+        + capturePicture()
+        + setPreviewContent(TextureView)
+        + configureTransform(int, int, Activity)
+        + registerCallback(CameraRepositoryCallback)
+        + unregisterCallback(CameraRepositoryCallback)
+    }
+}
+
+package "Controller & Hardware Layer" {
+    interface ICameraController << (E,#55FF55) Element >> {
+        + startCameraThread()
+        + stopCameraThread()
+        + openCamera(Context, int)
+        + closeCamera()
+        + capturePicture()
+        + setPreviewContent(TextureView)
+        + configureTransform(int, int, Activity)
+        + registerCallback(CameraCallback)
+        + unregisterCallback(CameraCallback)
+        + accept(CameraState, CaptureResult)
+        + doCaptureStillPicture()
+        + doRunPrecaptureSequence()
+        + doUnlockFocus()
+    }
+
+    class MyCameraController {
+        - ICameraStateMachine mStateMachine
+        - WeakReference<TextureView> mTextureViewRef
+        - HandlerThread mBackgroundThread
+        - Handler mBackgroundHandler
+        - CameraDevice mCameraDevice
+        - CameraCaptureSession mCaptureSession
+        - WeakReference<CameraCallback> mCallbackRef
+        + MyCameraController(ICameraStateMachine)
+        + accept(CameraState, CaptureResult)
+        + doCaptureStillPicture()
+        + doRunPrecaptureSequence()
+        + doUnlockFocus()
+    }
+
+    interface ICameraStateMachine << (H,#5555FF) Handler >> {
+        + setController(ICameraController)
+        + processResult(CaptureResult)
+        + transitionTo(CameraState)
+        + reset()
+    }
+
+    class CameraStateMachineImpl {
+        - ICameraController mController
+        - CameraState mState
+        + setController(ICameraController)
+        + processResult(CaptureResult)
+        + transitionTo(CameraState)
+        + reset()
+    }
+
+    interface CameraState << (V,#FF5555) Visitor >> {
+        + visit(ICameraController, ICameraStateMachine, CaptureResult)
+    }
+
+    class PreviewState {
+        + visit(ICameraController, ICameraStateMachine, CaptureResult)
+    }
+
+    class WaitingLockState {
+        + visit(ICameraController, ICameraStateMachine, CaptureResult)
+    }
+
+    class WaitingPrecaptureState {
+        + visit(ICameraController, ICameraStateMachine, CaptureResult)
+    }
+
+    class WaitingNonPrecaptureState {
+        + visit(ICameraController, ICameraStateMachine, CaptureResult)
+    }
+
+    class PictureTakenState {
+        + visit(ICameraController, ICameraStateMachine, CaptureResult)
+    }
+}
+
+package "Dependency Injection (Hilt)" {
+    abstract class CameraModule {
+        {abstract} + bindCameraRepository(CameraRepositoryImpl): ICameraRepository
+        {abstract} + bindCameraController(MyCameraController): ICameraController
+        {abstract} + bindCameraStateMachine(CameraStateMachineImpl): ICameraStateMachine
+    }
+}
+
+' --- Relationships & Dependency Directions ---
+
+' Presentation to Application & Domain
+DemoCamera2Act2 --> Camera2ViewModel : uses
+Camera2ViewModel --> CameraUseCaseBridge : issues commands via
+Camera2ViewModel ..|> CameraRepositoryCallback : implements callback contract
+
+' Application to Domain & Infrastructure
+CameraUseCaseBridge --> ICameraRepository : dispatches to
+CameraUseCase ..> ICameraRepository : executes on
+
+' Infrastructure to Domain & Controller
+CameraRepositoryImpl ..|> ICameraRepository : implements contract
+CameraRepositoryImpl --> ICameraController : delegates hardware tasks to
+
+' Controller & State Machine (Visitor Pattern)
+MyCameraController ..|> ICameraController : implements Element
+MyCameraController --> ICameraStateMachine : notifies capture results to
+
+CameraStateMachineImpl ..|> ICameraStateMachine : implements Handler
+CameraStateMachineImpl *-- CameraState : holds current state
+CameraStateMachineImpl --> ICameraController : invokes accept() on
+
+CameraState ..> ICameraController : visits to trigger actions
+CameraState ..> ICameraStateMachine : triggers state transitions
+
+PreviewState ..|> CameraState
+WaitingLockState ..|> CameraState
+WaitingPrecaptureState ..|> CameraState
+WaitingNonPrecaptureState ..|> CameraState
+PictureTakenState ..|> CameraState
+
+' DI Module Bindings
+CameraModule ..> ICameraRepository : provides
+CameraModule ..> ICameraController : provides
+CameraModule ..> ICameraStateMachine : provides
+
+@enduml

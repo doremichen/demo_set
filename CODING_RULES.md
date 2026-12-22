@@ -23,7 +23,7 @@ This document defines the coding standards and architectural guidelines for Andr
 
 ## 3. Code Quality & Clean Code
 - **CQ-01**: **No Magic Values**: Define "magic numbers" or strings as named constants or move to `strings.xml`.
-- **CQ-02**: **View Access**: Strictly prohibit `findViewById`. Use **View/Data Binding**.
+- **CQ-02**: **View Access**: Strictly prohibit `findViewById`. Use **Data Binding** (preferred) or **View Binding**.
 - **CQ-03**: **Unified Logging**: Prohibit direct use of `Log.d`. Use `Utils.logDebug(label, message)`.
 - **CQ-04**: **SOLID & DRY**: Adhere to SOLID principles and avoid code duplication.
 - **CQ-05**: **Method Focus**: Keep methods short and focused on a single responsibility.
@@ -33,13 +33,16 @@ This document defines the coding standards and architectural guidelines for Andr
 - **CQ-09**: **Thread Safety**: Ensure UI updates happen on the Main Thread. Use background threads for I/O.
 - **CQ-10**: **Imports**: Strictly prohibit wildcard imports (e.g., `import java.util.*`).
 - **CQ-11**: **Null Safety**: Use `@Nullable` and `@NonNull` annotations to define nullability contracts.
+- **CQ-12**: **Data Binding**: Mandate **Data Binding** for all XML layouts to facilitate MVVM data synchronization.
+- **CQ-13**: **UI Notifications**: ViewModels must use **SingleLiveEvent** (or a similar one-time event wrapper) to notify the UI of transient events (e.g., navigation, toasts, dialogs) to avoid multiple triggers on configuration changes.
 
 ## 4. Architectural Standards
 - **AS-01**: Follow **Clean Architecture + MVVM**.
 - **AS-02**: **Layers**:
-    - **Domain**: Pure logic and Use Cases. Encapsulate related actions in **Enum-based UseCases**.
-    - **Data**: Repository implementations and DB access. Repositories only respond to UseCases.
-    - **Presentation**: UI, Adapters, and ViewModels. ViewModels only interact with UseCases.
+    - **Domain**: Core entities and pure logic. Absolutely independent.
+    - **Application**: Business processes and Use Cases. Encapsulate related actions in **Enum-based UseCases**.
+    - **Infrastructure**: Technical implementations (Repositories, DB, SharedPreferences). Repositories only respond to UseCases.
+    - **UI / Presentation**: UI, Adapters, and ViewModels. ViewModels only interact with UseCases.
 - **AS-03**: Use **Google Hilt** for all dependency management.
 
 ## 5. Design Patterns & Testing
