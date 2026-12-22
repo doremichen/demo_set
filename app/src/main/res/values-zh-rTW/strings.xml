@@ -938,4 +938,13 @@
     <string name="label_protected">已保護</string>
     <string name="label_test">測試</string>
     <string name="label_demo">範例</string>
+    <string name="msg_please_enter_numbers">請輸入數字！</string>
+    <string name="msg_please_enter_valid_integer">請輸入整數範圍內的數值！</string>
+    <string name="msg_please_enter_valid_user_id">錯誤：請輸入有效的使用者 ID</string>
+    <string name="msg_fetching_data_server">正在從伺服器取得資料...\n--------------------------</string>
+    <string name="legacy_data_transfer_title">傳統資料傳輸</string>
+    <string name="legacy_data_transfer_running">正在執行背景模擬...</string>
+    <string name="notification_channel_name_test">測試通知</string>
+    <string name="notification_channel_desc_test">此通知來自 DemoSet 應用程式</string>
+    <string name="msg_no_notification">目前沒有通知...</string>
 </resources>

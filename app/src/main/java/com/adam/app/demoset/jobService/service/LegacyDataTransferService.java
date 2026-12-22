@@ -34,6 +34,7 @@ import android.os.IBinder;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 
+import com.adam.app.demoset.R;
 import com.adam.app.demoset.utils.ThreadHelper;
 import com.adam.app.demoset.utils.Utils;
 
@@ -63,8 +64,8 @@ public class LegacyDataTransferService extends Service {
         Utils.info(TAG, "onStartCommand");
 
         Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("Legacy Data Transfer")
-                .setContentText("Running background simulation...")
+                .setContentTitle(getString(R.string.legacy_data_transfer_title))
+                .setContentText(getString(R.string.legacy_data_transfer_running))
                 .setSmallIcon(android.R.drawable.stat_sys_download)
                 .setOngoing(true)
                 .build();
@@ -145,7 +146,7 @@ public class LegacyDataTransferService extends Service {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
                     CHANNEL_ID,
-                    "Legacy Data Transfer",
+                    getString(R.string.legacy_data_transfer_title),
                     NotificationManager.IMPORTANCE_LOW
             );
             NotificationManager manager = getSystemService(NotificationManager.class);

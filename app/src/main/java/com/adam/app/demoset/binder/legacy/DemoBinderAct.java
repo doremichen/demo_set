@@ -196,7 +196,7 @@ public class DemoBinderAct extends AppCompatActivity {
         Utils.info(this, "onExecuteBinderCall enter");
 
         if (!areAllInputsValid(mETInputA, mETInputB)) {
-            Utils.showToast(this, "Please enter numbers!"); // More user-friendly message
+            Utils.showToast(this, getString(R.string.msg_please_enter_numbers)); // More user-friendly message
             return;
         }
 
@@ -214,7 +214,7 @@ public class DemoBinderAct extends AppCompatActivity {
                 executeAidlBinderCall(inputA, inputB);
             }
         } catch (NumberFormatException ex) {
-            Utils.showToast(this, "Please enter values within the integer range!"); // Clearer error message
+            Utils.showToast(this, getString(R.string.msg_please_enter_valid_integer)); // Clearer error message
         }
     }
 

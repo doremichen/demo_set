@@ -54,7 +54,7 @@ class RetrofitViewModel(application: Application) : AndroidViewModel(application
         val idText = userId.value
         if (idText.isNullOrBlank()) {
             // update _resultDisplay
-            _resultDisplay.value = "Error: Please enter a valid User ID"
+            _resultDisplay.value = getApplication<Application>().getString(R.string.msg_please_enter_valid_user_id)
             return
         }
 
@@ -64,7 +64,7 @@ class RetrofitViewModel(application: Application) : AndroidViewModel(application
 
         viewModelScope.launch {
             _isLoading.postValue(true)
-            _resultDisplay.value = "Fetching data from server...\n--------------------------"
+            _resultDisplay.value = getApplication<Application>().getString(R.string.msg_fetching_data_server)
 
             try {
                 // Retrofit 配合 suspend function，不需要手動切換到 Dispatchers.IO

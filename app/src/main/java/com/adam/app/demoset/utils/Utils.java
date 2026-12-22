@@ -713,7 +713,7 @@ public abstract class Utils {
         // Create the notification
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, DemoAppConstants.NOTIFY_CHANNEL_ID_DEFAULT)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle("DemoSet notification")
+                .setContentTitle(context.getString(R.string.app_name))
                 .setContentText(message)
                 .setPriority(NotificationCompat.PRIORITY_HIGH);
 

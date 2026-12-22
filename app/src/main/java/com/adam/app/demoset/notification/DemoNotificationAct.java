@@ -81,10 +81,10 @@ public class DemoNotificationAct extends AppCompatActivity {
         if (Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             // Create notification channel id
             NotificationChannel channel = new NotificationChannel(NOTY_CHANNEL_ID,
-                    "my test notification",
+                    getString(R.string.notification_channel_name_test),
                     NotificationManager.IMPORTANCE_HIGH);
 
-            channel.setDescription("This notification is from Demoset app");
+            channel.setDescription(getString(R.string.notification_channel_desc_test));
             channel.enableLights(true);
             channel.setLightColor(Color.GREEN);
 
@@ -213,7 +213,7 @@ public class DemoNotificationAct extends AppCompatActivity {
         boolean hasNotification = Arrays.stream(mManager.getActiveNotifications())
                 .anyMatch(notify -> notify.getId() == NOTIFICATION_ID);
         if (!hasNotification) {
-            Utils.showToast(this, "No notification...");
+            Utils.showToast(this, getString(R.string.msg_no_notification));
         }
         return hasNotification;
     }

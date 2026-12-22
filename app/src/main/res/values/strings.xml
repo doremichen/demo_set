@@ -937,4 +937,13 @@
     <string name="label_protected">PROTECTED</string>
     <string name="label_test">Test</string>
     <string name="label_demo">DEMO</string>
+    <string name="msg_please_enter_numbers">Please enter numbers!</string>
+    <string name="msg_please_enter_valid_integer">Please enter values within the integer range!</string>
+    <string name="msg_please_enter_valid_user_id">Error: Please enter a valid User ID</string>
+    <string name="msg_fetching_data_server">Fetching data from server...\n--------------------------</string>
+    <string name="legacy_data_transfer_title">Legacy Data Transfer</string>
+    <string name="legacy_data_transfer_running">Running background simulation...</string>
+    <string name="notification_channel_name_test">Test Notification</string>
+    <string name="notification_channel_desc_test">This notification is from DemoSet app</string>
+    <string name="msg_no_notification">No notification...</string>
 </resources>
