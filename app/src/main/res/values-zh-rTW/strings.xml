@@ -929,4 +929,13 @@
     <string name="bg_exec_btn_start">開始執行</string>
     <string name="bg_exec_btn_stop">停止執行</string>
     <string name="bg_exec_msg_job_failed">背景作業排程失敗！</string>
+
+    <!-- Internationalization / i18n Fixes -->
+    <string name="hint_input_name">請輸入姓名</string>
+    <string name="label_camerax_demo_title">CameraX API 影像串流與拍攝演示</string>
+    <string name="label_status_idle">閒置</string>
+    <string name="label_log">記錄：</string>
+    <string name="label_protected">已保護</string>
+    <string name="label_test">測試</string>
+    <string name="label_demo">範例</string>
 </resources>

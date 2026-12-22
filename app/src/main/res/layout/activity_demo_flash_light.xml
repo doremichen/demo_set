@@ -179,7 +179,7 @@
                                 android:id="@+id/tv_work_status"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="IDLE"
+                                android:text="@string/label_status_idle"
                                 android:textColor="@android:color/white"
                                 app:chipBackgroundColor="#2E7D32"
                                 app:chipCornerRadius="8dp"

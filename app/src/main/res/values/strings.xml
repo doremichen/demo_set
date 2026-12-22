@@ -928,4 +928,13 @@
     <string name="bg_exec_btn_start">Start Execution</string>
     <string name="bg_exec_btn_stop">Stop Execution</string>
     <string name="bg_exec_msg_job_failed">Background job scheduling failed!</string>
+
+    <!-- Internationalization / i18n Fixes -->
+    <string name="hint_input_name">Please enter name</string>
+    <string name="label_camerax_demo_title">CameraX API Image Streaming and Preview Demo</string>
+    <string name="label_status_idle">IDLE</string>
+    <string name="label_log">Log:</string>
+    <string name="label_protected">PROTECTED</string>
+    <string name="label_test">Test</string>
+    <string name="label_demo">DEMO</string>
 </resources>

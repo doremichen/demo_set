@@ -117,7 +117,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
-                            android:text="PROTECTED"
+                            android:text="@string/label_protected"
                             android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
                             android:textColor="#C62828"
                             android:visibility="@{viewModel.isCaptured ? View.VISIBLE : View.GONE}" />

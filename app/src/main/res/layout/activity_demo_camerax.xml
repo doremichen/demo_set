@@ -52,7 +52,7 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="8dp"
-                android:text="CameraX API 影像串流與拍攝演示"
+                android:text="@string/label_camerax_demo_title"
                 android:textColor="@android:color/white"
                 android:textSize="14sp" />
         </com.google.android.material.card.MaterialCardView>
