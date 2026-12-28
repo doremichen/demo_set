@@ -37,6 +37,59 @@ graph TD
 * **`:features:privatespace` (Android Library)**: Android 15 sandbox awareness and private profile security enforcement module.
 * **`:features:dynamic_feature` (Dynamic Feature Module)**: Demonstrates on-demand module delivery via Play Feature Delivery / Split Install.
 
+### 🔥 Highlight: Modularization Strategy vs. Dynamic Feature
+The project demonstrates two distinct modularization approaches to handle scale and delivery requirements:
+
+| Feature | **System Monitor** (`:features:sysmonitor`) | **Dynamic Feature** (`:features:dynamic_feature`) |
+| :--- | :--- | :--- |
+| **Plugin Type** | `com.android.library` (Android Library) | `com.android.dynamic-feature` |
+| **Delivery** | **Static Integration**: Compiled into the main APK/Bundle. Available immediately upon installation. | **On-Demand**: Downloaded from Play Store at runtime. Reduces initial APK size. |
+| **Dependency** | `:app` depends on `:features:sysmonitor`. | `:features:dynamic_feature` depends on `:app` (Reverse). |
+| **Primary Goal** | Compilation speed, code visibility, and architectural decoupling (Lego-brick approach). | Storage optimization and modular feature roll-out. |
+| **Tech Stack** | Java, Hilt, Clean Architecture, UseCases. | Kotlin, Play Core SplitCompat, AAB. |
+
+### 🛠️ Gradle Configuration Notes
+To ensure proper integration of these modular strategies, specific Gradle configurations are required:
+
+1. **Static Modularization (`:features:sysmonitor`)**:
+   * **`app/build.gradle`**: Must explicitly declare dependency.
+     ```gradle
+     dependencies {
+         implementation project(':features:sysmonitor')
+     }
+     ```
+   * **`features:sysmonitor/build.gradle`**: Uses standard library plugin.
+     ```gradle
+     plugins {
+         id 'com.android.library'
+     }
+     ```
+
+2. **Dynamic Delivery (`:features:dynamic_feature`)**:
+   * **`app/build.gradle`**: Must register using the `dynamicFeatures` property.
+     ```gradle
+     android {
+         dynamicFeatures = [':features:dynamic_feature']
+     }
+     ```
+   * **`features:dynamic_feature/build.gradle`**: Uses dynamic feature plugin and depends on app.
+     ```gradle
+     plugins {
+         id 'com.android.dynamic-feature'
+     }
+     dependencies {
+         implementation project(':app')
+     }
+     ```
+
+### 🔥 Highlight: Private Space Architecture (Android 15) (`:features:privatespace`)
+The `:features:privatespace` module demonstrates a high-maturity implementation of **Sandbox Awareness** and **Domain Logic Orchestration**:
+* **Version-Aware Strategy Pattern**: Utilizes `IProfileDetectionStrategy` with concrete implementations (`Android15PrivateSpaceStrategy` for API 35+ profile APIs and `LegacyProfileStrategy` for older Android versions) to securely check profile states.
+* **Enum-Integrated UseCase Set (`PrivateSpaceUseCaseSet`)**: A highly optimized Domain Layer where all business logic strategies are encapsulated within a single Enum Dispatcher, reducing class bloat and improving cohesion.
+* **Late-Binding DI Bridge (`PrivateSpaceUseCaseHandler`)**: Acts as a bridge wiring Hilt-provided singleton dependencies into the static Enum set at runtime.
+* **Profile State Monitoring (`ProfileStateReceiver`)**: Broadcast receiver tracking system profile locking/unlocking events to trigger secure in-memory data sanitization (auto-wiping sensitive cache/tokens on lock).
+* **Clean Architecture + MVVM + DataBinding**: Fully decoupled UI communicating via `PrivateSpaceViewModel` and `PrivateSpaceActivity`.
+
 ---
 
 ## 🧠 2. Core Architecture & Design Principles
@@ -74,9 +127,27 @@ The project strictly adheres to **Clean Architecture + MVVM**, ensuring that dep
 * **`[RULE-ARCH-07]` Views**: Dumb UI components responsible for rendering and interaction.
 * **`[RULE-ARCH-08]` ViewModels**: Maintain UI state and bridge the View with the Domain layer (interacts **only** with UseCases or Repository Interfaces).
 
-### Google Hilt DI Strategy
-* **Lifecycle Management**: `@HiltAndroidApp` in `DemoApplication.java`, `@AndroidEntryPoint` across activities/fragments, and `@HiltViewModel` for ViewModels.
-* **`@Binds` vs `@Provides`**: Use `@Binds` in abstract modules for interface-to-implementation mapping (zero overhead); use `@Provides` for third-party or complex initializations (Retrofit, Room).
+### 💉 Dependency Injection with Hilt
+This project utilizes **Google Hilt** for standardized dependency injection across all modules, ensuring modularity, testability, and lifecycle awareness.
+
+#### 🏗️ Hilt Architecture & Workflow
+1. **Application Entry Point**: Initialized with `@HiltAndroidApp` in `DemoApplication.java` (creates `SingletonComponent`).
+2. **Entry Points**: Activities and Fragments use `@AndroidEntryPoint` for member injection.
+3. **ViewModel Injection**: ViewModels use `@HiltViewModel` and `@Inject` constructors.
+4. **Clean Flow**: UI → ViewModel → UseCases → Repository (Interface) ⇄ Repository (Implementation via Hilt Module).
+
+#### 🧩 `@Binds` vs `@Provides`: Choosing the Right Tool
+| Feature | **`@Binds`** | **`@Provides`** |
+| :--- | :--- | :--- |
+| **Logic** | **Zero Logic**: Simply maps an implementation to an interface. | **Complex Logic**: Can include initialization, conditional logic, or builders. |
+| **Class Source** | **Internal**: Use for classes you wrote and can annotate with `@Inject`. | **External/Complex**: Necessary for 3rd-party libraries (Retrofit, Room). |
+| **Performance** | **Higher**: Dagger generates less code (no factory class). | **Standard**: Dagger generates a factory class. |
+| **Definition** | An `abstract` method in an `interface` or `abstract class`. | A concrete `static` (preferred) or instance method. |
+
+#### 🛠️ Best Practices
+* **Constructor Injection**: Always prefer `@Inject constructor(...)` over member injection.
+* **Interface Binding**: Use `@Binds` in abstract modules to map Domain interfaces to Data implementations.
+* **Single Source of Truth**: Use `@Singleton` for Repositories and Database instances.
 
 ---
 
@@ -142,8 +213,6 @@ The following feature labs correspond directly to the application menu defined i
 * **LeakCanary (`LeakDemoActivity`)**: In-app memory leak detection and reporting.
 * **App Startup (`StartupDemoActivity`)**: Synchronous vs asynchronous initialization benchmarks.
 * **Benchmarking (`BenchmarkDemoActivity`)**: Micro-benchmarks and Macro-benchmark frame metrics.
-  * **App Startup**: Synchronous vs asynchronous coroutine initialization.
-  * **Benchmarking**: Micro-benchmarks (sorting algorithms) and Macro-benchmarks (Frame metrics / Jank detection).
 
 ---
 
