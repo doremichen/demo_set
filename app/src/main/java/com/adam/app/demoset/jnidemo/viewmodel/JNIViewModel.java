@@ -22,10 +22,18 @@
 
 package com.adam.app.demoset.jnidemo.viewmodel;
 
+import android.app.Application;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import androidx.annotation.NonNull;
+import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.ViewModel;
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
+import com.adam.app.demoset.jnidemo.NativeUtils;
 import com.adam.app.demoset.jnidemo.domain.usecase.JniUseCase;
 
 import java.util.ArrayList;
@@ -37,7 +45,7 @@ import java.util.List;
  * The ViewModel is now completely decoupled from Repository implementations.
  * It interacts solely with the JniUseCase enum, which manages its own dependencies.
  */
-public class JNIViewModel extends ViewModel {
+public class JNIViewModel extends AndroidViewModel {
     
     // LiveData for logging messages to the UI
     private final MutableLiveData<List<String>> mLogs = new MutableLiveData<>(new ArrayList<>());
@@ -57,9 +65,36 @@ public class JNIViewModel extends ViewModel {
         return mClazzData;
     }
 
-    public JNIViewModel() {
-        // No repository initialization needed here.
-        // JniUseCase handles its own Information Expert / Creator responsibilities.
+    private final BroadcastReceiver mNativeReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            String type = intent.getStringExtra(NativeUtils.EXTRA_CALLBACK_TYPE);
+            String message = intent.getStringExtra(NativeUtils.EXTRA_MESSAGE);
+            String data = intent.getStringExtra(NativeUtils.EXTRA_DATA);
+
+            if (NativeUtils.CALLBACK_TYPE_CLASS.equals(type)) {
+                updateClazzData(Boolean.parseBoolean(data), message);
+            } else if (NativeUtils.CALLBACK_TYPE_OBJECT.equals(type)) {
+                updateObjData(data, message);
+            }
+        }
+    };
+
+    public JNIViewModel(@NonNull Application application) {
+        super(application);
+        LocalBroadcastManager.getInstance(application)
+                .registerReceiver(mNativeReceiver, new IntentFilter(NativeUtils.ACTION_NATIVE_CALLBACK));
+    }
+
+    @Override
+    protected void onCleared() {
+        super.onCleared();
+        try {
+            LocalBroadcastManager.getInstance(getApplication())
+                    .unregisterReceiver(mNativeReceiver);
+        } catch (Exception e) {
+            // ignore
+        }
     }
 
     /**

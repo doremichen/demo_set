@@ -1,0 +1,107 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "com.adam.app.demoset.jnidemo" {
+    class DemoJniAct {
+        - mBinding: ActivityDemoJniBinding
+        - mViewModel: JNIViewModel
+        - mLogAdapter: LogAdapter
+        # onCreate(savedInstanceState: Bundle): void
+        - observeLog(): void
+        - initRecycler(): void
+    }
+
+    class NativeUtils {
+        {static} + ACTION_NATIVE_CALLBACK: String
+        {static} - sContext: Context
+        - mDataFromNative: String
+        {static} + sDataFromNative: boolean
+        - NativeUtils()
+        {static} + init(context: Context): void
+        {static} + newInstance(): NativeUtils
+        {static} - sendBroadcast(type: String, msg: String, data: String): void
+        {static} - notifyClazz(message: String): void
+        - notifyObj(message: String): void
+        + sayHello(): String
+        + objectCallBack(): void
+        + clearObjData(): void
+        + calculate(a: int, b: int): int
+        + getSystemInfo(): String
+        {static} + clearClazzData(): void
+        {static} + classCallBack(): void
+    }
+
+    package viewmodel {
+        class JNIViewModel {
+            - mLogs: MutableLiveData<List<String>>
+            - mObjData: MutableLiveData<String>
+            - mClazzData: MutableLiveData<String>
+            - mNativeReceiver: BroadcastReceiver
+            + JNIViewModel(application: Application)
+            # onCleared(): void
+            + getLogs(): LiveData<List<String>>
+            + getObjData(): LiveData<String>
+            + getClazzData(): LiveData<String>
+            + addLog(msg: String): void
+            + updateObjData(data: String, message: String): void
+            + updateClazzData(data: boolean, message: String): void
+            + sayHello(): void
+            + objectCallback(): void
+            + classCallback(): void
+            + clearObject(): void
+            + clearClass(): void
+            + performCalculation(a: int, b: int): void
+            + fetchSystemInfo(): void
+        }
+    }
+
+    package domain.repository {
+        interface JniRepository {
+            + getHello(): String
+            + triggerObjectCallback(): void
+            + triggerClassCallback(): void
+            + clearObjectData(): void
+            + clearClassData(): void
+            + calculateSum(a: int, b: int): int
+            + getNativeSystemInfo(): String
+        }
+    }
+
+    package data {
+        class JniRepositoryImpl {
+            - nativeUtils: NativeUtils
+            + getHello(): String
+            + triggerObjectCallback(): void
+            + triggerClassCallback(): void
+            + clearObjectData(): void
+            + clearClassData(): void
+            + calculateSum(a: int, b: int): int
+            + getNativeSystemInfo(): String
+        }
+    }
+
+    package domain.usecase {
+        enum JniUseCase {
+            GET_HELLO
+            TRIGGER_OBJECT_CALLBACK
+            TRIGGER_CLASS_CALLBACK
+            CLEAR_OBJECT
+            CLEAR_CLASS
+            PERFORM_CALCULATION
+            GET_SYSTEM_INFO
+            {static} - REPOSITORY: JniRepository
+            {abstract} + execute(args: Object...): Object
+        }
+    }
+}
+
+DemoJniAct --> JNIViewModel : uses / observes
+DemoJniAct ..> NativeUtils : initializes (init)
+JNIViewModel --> JniUseCase : invokes
+JniUseCase --> JniRepository : delegates via REPOSITORY
+JniRepositoryImpl ..up|> JniRepository : implements
+JniRepositoryImpl --> NativeUtils : delegates to bridge
+NativeUtils ..> JNIViewModel : sends LocalBroadcast
+
+@enduml

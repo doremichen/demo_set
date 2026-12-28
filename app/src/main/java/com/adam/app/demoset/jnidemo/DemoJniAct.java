@@ -74,8 +74,8 @@ public class DemoJniAct extends AppCompatActivity {
         mBinding.setVm(mViewModel);
         mBinding.setLifecycleOwner(this);
 
-        // Binding view model to JNI for callbacks
-        NativeUtils.setViewModel(mViewModel);
+        // Initialize NativeUtils with context for broadcast callbacks
+        NativeUtils.init(this);
 
         initRecycler();
         observeLog();

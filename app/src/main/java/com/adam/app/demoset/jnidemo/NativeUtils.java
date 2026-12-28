@@ -22,7 +22,11 @@
 
 package com.adam.app.demoset.jnidemo;
 
-import com.adam.app.demoset.jnidemo.viewmodel.JNIViewModel;
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.content.Intent;
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
+
 import com.adam.app.demoset.utils.Utils;
 
 /**
@@ -37,8 +41,15 @@ public class NativeUtils {
         System.loadLibrary("demo-native");
     }
 
-    // ViewModel instance for UI callbacks
-    private static JNIViewModel mViewModel;
+    public static final String ACTION_NATIVE_CALLBACK = "com.adam.app.demoset.jnidemo.ACTION_NATIVE_CALLBACK";
+    public static final String EXTRA_CALLBACK_TYPE = "extra_type";
+    public static final String EXTRA_MESSAGE = "extra_message";
+    public static final String EXTRA_DATA = "extra_data";
+    public static final String CALLBACK_TYPE_CLASS = "class";
+    public static final String CALLBACK_TYPE_OBJECT = "object";
+
+    @SuppressLint("StaticFieldLeak")
+    private static Context sContext;
 
     // Fields updated by the native layer via reflection
     private String mDataFromNative = "unChange";
@@ -49,6 +60,16 @@ public class NativeUtils {
     }
 
     /**
+     * Initialize NativeUtils with context for broadcasting callbacks.
+     * @param context Application or Activity context (uses application context internally)
+     */
+    public static void init(Context context) {
+        if (context != null) {
+            sContext = context.getApplicationContext();
+        }
+    }
+
+    /**
      * Get instance of NativeUtils (Singleton)
      * @return NativeUtils instance
      */
@@ -56,12 +77,13 @@ public class NativeUtils {
         return Helper.INSTANCE;
     }
 
-    /**
-     * Set the ViewModel to receive callbacks from JNI
-     * @param viewModel The JNIViewModel instance
-     */
-    public static void setViewModel(JNIViewModel viewModel) {
-        mViewModel = viewModel;
+    private static void sendBroadcast(String type, String message, String data) {
+        if (sContext == null) return;
+        Intent intent = new Intent(ACTION_NATIVE_CALLBACK);
+        intent.putExtra(EXTRA_CALLBACK_TYPE, type);
+        intent.putExtra(EXTRA_MESSAGE, message);
+        intent.putExtra(EXTRA_DATA, data);
+        LocalBroadcastManager.getInstance(sContext).sendBroadcast(intent);
     }
 
     /**
@@ -70,9 +92,7 @@ public class NativeUtils {
      */
     private static void notifyClazz(String message) {
         Utils.info(NativeUtils.class, "Native callback (Static): " + message);
-        if (mViewModel != null) {
-            mViewModel.updateClazzData(sDataFromNative, message);
-        }
+        sendBroadcast(CALLBACK_TYPE_CLASS, message, String.valueOf(sDataFromNative));
     }
 
     /**
@@ -81,9 +101,7 @@ public class NativeUtils {
      */
     private void notifyObj(String message) {
         Utils.info(this, "Native callback (Instance): " + message);
-        if (mViewModel != null) {
-            mViewModel.updateObjData(mDataFromNative, message);
-        }
+        sendBroadcast(CALLBACK_TYPE_OBJECT, message, mDataFromNative);
     }
 
     // --- Native Method Declarations ---
