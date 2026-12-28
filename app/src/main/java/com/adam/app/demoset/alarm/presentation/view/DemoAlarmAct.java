@@ -36,9 +36,9 @@ import android.view.Menu;
 import android.view.MenuItem;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.RequiresApi;
 import androidx.annotation.RequiresPermission;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.databinding.DataBindingUtil;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -60,7 +60,6 @@ public class DemoAlarmAct extends AppCompatActivity {
     private AlarmViewModel mViewModel;
     private UIReceiver mUIReceiver;
 
-    @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -77,11 +76,7 @@ public class DemoAlarmAct extends AppCompatActivity {
     }
 
     private void observeViewModel() {
-        mViewModel.isRunning().observe(this, running -> {
-            if (Boolean.TRUE.equals(running)) {
-                checkPermissions();
-            }
-        });
+        mViewModel.getExactAlarmPermissionEvent().observe(this, event -> openExactAlarmSettings());
 
         mViewModel.getErrorMessage().observe(this, message -> {
             if (message != null) {
@@ -90,25 +85,20 @@ public class DemoAlarmAct extends AppCompatActivity {
         });
     }
 
-    private void checkPermissions() {
+    private void openExactAlarmSettings() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
-            if (alarmManager != null && !alarmManager.canScheduleExactAlarms()) {
-                Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
-                intent.setData(Uri.fromParts("package", getPackageName(), null));
-                startActivity(intent);
-                mViewModel.setRunning(false);
-            }
+            Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+            intent.setData(Uri.fromParts("package", getPackageName(), null));
+            startActivity(intent);
         }
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     private void initSystemHandlers() {
         mUIReceiver = new UIReceiver();
         IntentFilter filter = new IntentFilter();
         filter.addAction(DemoAppConstants.ACTION_UPDATE_ALARM_INFO);
         filter.addAction(AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED);
-        registerReceiver(mUIReceiver, filter, RECEIVER_EXPORTED);
+        ContextCompat.registerReceiver(this, mUIReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     @Override

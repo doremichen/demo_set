@@ -441,7 +441,7 @@
         <receiver
             android:name=".alarm.data.receiver.MyAlarmReceiver"
             android:enabled="true"
-            android:exported="true" />
+            android:exported="false" />
 
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

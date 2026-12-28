@@ -25,6 +25,7 @@ package com.adam.app.demoset.alarm.presentation.viewmodel;
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -35,6 +36,7 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import com.adam.app.demoset.R;
 import com.adam.app.demoset.alarm.domain.model.AlarmStrategy;
 import com.adam.app.demoset.alarm.domain.usecase.CancelAlarmUseCase;
+import com.adam.app.demoset.alarm.domain.usecase.CheckAlarmPermissionUseCase;
 import com.adam.app.demoset.alarm.domain.usecase.ScheduleAlarmUseCase;
 
 import org.junit.After;
@@ -61,6 +63,8 @@ public class AlarmViewModelTest {
     private ScheduleAlarmUseCase mScheduleAlarmUseCase;
     @Mock
     private CancelAlarmUseCase mCancelAlarmUseCase;
+    @Mock
+    private CheckAlarmPermissionUseCase mCheckAlarmPermissionUseCase;
 
     private AlarmViewModel mViewModel;
     private AutoCloseable mMocks;
@@ -68,7 +72,9 @@ public class AlarmViewModelTest {
     @Before
     public void setUp() {
         mMocks = MockitoAnnotations.openMocks(this);
-        mViewModel = new AlarmViewModel(mScheduleAlarmUseCase, mCancelAlarmUseCase);
+        when(mCheckAlarmPermissionUseCase.execute(any())).thenReturn(true);
+        mViewModel = new AlarmViewModel(
+                mScheduleAlarmUseCase, mCancelAlarmUseCase, mCheckAlarmPermissionUseCase);
     }
 
     @After
@@ -97,6 +103,16 @@ public class AlarmViewModelTest {
         mViewModel.toggleAlarmState();
         assertEquals(Boolean.TRUE, mViewModel.isRunning().getValue());
         verify(mScheduleAlarmUseCase).execute(anyLong(), anyLong(), any(AlarmStrategy.class));
+    }
+
+    @Test
+    public void testToggleAlarmState_PermissionMissing_DoesNotSchedule() {
+        when(mCheckAlarmPermissionUseCase.execute(any())).thenReturn(false);
+
+        mViewModel.toggleAlarmState();
+
+        assertEquals(Boolean.FALSE, mViewModel.isRunning().getValue());
+        verify(mScheduleAlarmUseCase, never()).execute(anyLong(), anyLong(), any());
     }
 
     @Test

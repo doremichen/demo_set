@@ -33,4 +33,5 @@ public interface AlarmRepository {
     void scheduleAllowWhileIdle(long triggerTime);
     void scheduleExactAllowWhileIdle(long triggerTime);
     void cancel();
+    boolean canScheduleExactAlarms();
 }

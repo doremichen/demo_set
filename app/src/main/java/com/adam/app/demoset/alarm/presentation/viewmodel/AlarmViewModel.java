@@ -31,7 +31,9 @@ import androidx.lifecycle.ViewModel;
 import com.adam.app.demoset.R;
 import com.adam.app.demoset.alarm.domain.model.AlarmStrategy;
 import com.adam.app.demoset.alarm.domain.usecase.CancelAlarmUseCase;
+import com.adam.app.demoset.alarm.domain.usecase.CheckAlarmPermissionUseCase;
 import com.adam.app.demoset.alarm.domain.usecase.ScheduleAlarmUseCase;
+import com.adam.app.demoset.utils.SingleLiveEvent;
 
 import javax.inject.Inject;
 
@@ -45,18 +47,22 @@ public class AlarmViewModel extends ViewModel {
 
     private final ScheduleAlarmUseCase mScheduleAlarmUseCase;
     private final CancelAlarmUseCase mCancelAlarmUseCase;
+    private final CheckAlarmPermissionUseCase mCheckAlarmPermissionUseCase;
 
     private final MutableLiveData<Integer> mAlarmCount = new MutableLiveData<>(0);
     private final MutableLiveData<Boolean> mIsRunning = new MutableLiveData<>(false);
     private final MutableLiveData<Integer> mSelectedStrategyId = new MutableLiveData<>(R.id.Repeat);
     private final MutableLiveData<String> mInputDelay = new MutableLiveData<>("5");
     private final MutableLiveData<String> mErrorMessage = new MutableLiveData<>();
+    private final SingleLiveEvent<Void> mExactAlarmPermissionEvent = new SingleLiveEvent<>();
 
     @Inject
     public AlarmViewModel(ScheduleAlarmUseCase scheduleAlarmUseCase,
-                          CancelAlarmUseCase cancelAlarmUseCase) {
+                          CancelAlarmUseCase cancelAlarmUseCase,
+                          CheckAlarmPermissionUseCase checkAlarmPermissionUseCase) {
         mScheduleAlarmUseCase = scheduleAlarmUseCase;
         mCancelAlarmUseCase = cancelAlarmUseCase;
+        mCheckAlarmPermissionUseCase = checkAlarmPermissionUseCase;
     }
 
     public LiveData<Integer> getAlarmCount() { return mAlarmCount; }
@@ -64,6 +70,7 @@ public class AlarmViewModel extends ViewModel {
     public MutableLiveData<Integer> getSelectedStrategyId() { return mSelectedStrategyId; }
     public MutableLiveData<String> getInputDelay() { return mInputDelay; }
     public LiveData<String> getErrorMessage() { return mErrorMessage; }
+    public LiveData<Void> getExactAlarmPermissionEvent() { return mExactAlarmPermissionEvent; }
 
     /**
      * Increments the alarm count.
@@ -97,6 +104,7 @@ public class AlarmViewModel extends ViewModel {
 
     /**
      * Delegates scheduling to the UseCase.
+     * Stops and asks the View for the exact alarm permission if the strategy needs it.
      */
     public void requestSchedule() {
         String input = mInputDelay.getValue();
@@ -111,6 +119,12 @@ public class AlarmViewModel extends ViewModel {
 
         Integer strategyId = mSelectedStrategyId.getValue();
         AlarmStrategy strategy = AlarmStrategy.fromId(strategyId != null ? strategyId : -1);
+
+        if (!mCheckAlarmPermissionUseCase.execute(strategy)) {
+            setRunning(false);
+            mExactAlarmPermissionEvent.call();
+            return;
+        }
 
         String error = mScheduleAlarmUseCase.execute(SystemClock.elapsedRealtime(), offsetMillis, strategy);
         if (error != null) {

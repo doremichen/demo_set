@@ -49,7 +49,12 @@ public enum AlarmStrategy {
         }
     },
     ALLOW_WHILE_IDLE(R.id.allWhileIdle),
-    EXACT_ALLOW_WHILE_IDLE(R.id.exectAllowWhileIde);
+    EXACT_ALLOW_WHILE_IDLE(R.id.exectAllowWhileIde) {
+        @Override
+        public boolean requiresExactAlarm() {
+            return true;
+        }
+    };
 
     private final int mId;
 
@@ -67,6 +72,13 @@ public enum AlarmStrategy {
      */
     public String validate(long offset) {
         return null; // Default no-op validation
+    }
+
+    /**
+     * Checks whether this strategy needs the exact alarm permission.
+     */
+    public boolean requiresExactAlarm() {
+        return false;
     }
 
     /**

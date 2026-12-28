@@ -26,6 +26,7 @@ import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 
 import com.adam.app.demoset.alarm.data.receiver.MyAlarmReceiver;
 import com.adam.app.demoset.alarm.domain.repository.AlarmRepository;
@@ -93,5 +94,13 @@ public class AlarmRepositoryImpl implements AlarmRepository {
             mAlarmManager.cancel(mAlarmIntent);
             Utils.info(mContext, "System: Alarm Canceled");
         }
+    }
+
+    @Override
+    public boolean canScheduleExactAlarms() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || mAlarmManager == null) {
+            return true;
+        }
+        return mAlarmManager.canScheduleExactAlarms();
     }
 }
