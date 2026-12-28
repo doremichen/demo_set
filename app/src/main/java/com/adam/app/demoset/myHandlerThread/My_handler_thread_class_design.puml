@@ -1,0 +1,111 @@
+@startuml
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+title HandlerThread Demo - Clean Architecture & Directory Mapping
+
+package "com.adam.app.demoset.myHandlerThread" {
+
+    package "1. presentation/ (UI / Presentation Layer)" {
+        package "presentation.view" {
+            class DemoMyHandlerThreadAct {
+                - ActivityDemoMyHandlerThreadBinding mBinding
+                - MyHandlerThreadViewModel mViewModel
+                # void onCreate(Bundle savedInstanceState)
+                - void observeViewModel()
+            }
+        }
+
+        package "presentation.viewmodel" {
+            class MyHandlerThreadViewModel {
+                - HandlerThreadUseCase mUseCase
+                - LiveData<String> mCounterText
+                - LiveData<Boolean> mIsActive
+                - MutableLiveData<String> mToastMessage
+                + LiveData<String> getCounterText()
+                + LiveData<Boolean> getIsActive()
+                + LiveData<String> getToastMessage()
+                + void executeTask()
+                + void cancelTask()
+            }
+        }
+    }
+
+    package "2. application/ (Application Layer)" {
+        package "application.usecase" {
+            class HandlerThreadUseCase {
+                - IHandlerThreadRepository mRepository
+                + <T> T execute(Action action, Object data)
+            }
+            enum Action {
+                START
+                QUIT
+                EXECUTE
+                CANCEL
+                GET_WORK_DATA
+                GET_ACTIVE_STATE
+            }
+        }
+    }
+
+    package "3. domain/ (Domain Layer - Core Business Logic)" {
+        package "domain.model" {
+            class WorkData {
+                - AtomicInteger mCount
+                + void setCounter(int value)
+                + int getCounter()
+            }
+        }
+
+        package "domain.repository" {
+            interface IHandlerThreadRepository {
+                + void start()
+                + void quit()
+                + void executeTask()
+                + void cancelTask()
+                + LiveData<WorkData> getWorkData()
+                + LiveData<Boolean> getTaskActiveState()
+            }
+        }
+    }
+
+    package "4. data/ (Infrastructure Layer - Technical Implementation)" {
+        package "data.repository" {
+            class HandlerThreadRepositoryImpl {
+                - MyHandlerThread mWorkerThread
+                - MutableLiveData<WorkData> mWorkDataLiveData
+                - MutableLiveData<Boolean> mIsActiveLiveData
+                + void start()
+                + void quit()
+                + void executeTask()
+                + void cancelTask()
+            }
+        }
+
+        package "data.source" {
+            class MyHandlerThread {
+                - Handler mHandler
+                - AtomicBoolean mIsCancel
+                - boolean mIsActive
+                + void executeTask()
+                + void cancelTask()
+            }
+        }
+    }
+
+    package "5. di/ (Dependency Injection)" {
+        class HandlerThreadModule {
+            + IHandlerThreadRepository provideHandlerThreadRepository()
+        }
+    }
+}
+
+DemoMyHandlerThreadAct --> MyHandlerThreadViewModel : "Observes state & invokes actions"
+MyHandlerThreadViewModel --> HandlerThreadUseCase : "Interacts ONLY with UseCase [RULE-ARCH-08]"
+HandlerThreadUseCase --> IHandlerThreadRepository : "Orchestrates repository contract"
+HandlerThreadRepositoryImpl ..|> IHandlerThreadRepository : "Implements contract [RULE-ARCH-02]"
+HandlerThreadRepositoryImpl --> MyHandlerThread : "Wraps technical API [RULE-ARCH-06]"
+HandlerThreadRepositoryImpl --> WorkData : "Provides entity [RULE-ARCH-01]"
+MyHandlerThread --> WorkData : "Updates entity"
+
+@enduml

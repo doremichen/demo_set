@@ -215,7 +215,7 @@
             android:hardwareAccelerated="false"
             android:screenOrientation="nosensor" />
         <activity
-            android:name=".myHandlerThread.DemoMyHandlerThreadAct"
+            android:name=".myHandlerThread.presentation.view.DemoMyHandlerThreadAct"
             android:exported="true"
             android:label="@string/title_activity_demo_my_handler_thread"
             android:screenOrientation="nosensor" />

@@ -178,7 +178,7 @@
     <!-- System -->
     <data app:category="@string/category_system"
         app:titleRes="@string/title_demo_handler_thread"
-        app:clsname="com.adam.app.demoset.myHandlerThread.DemoMyHandlerThreadAct"
+        app:clsname="com.adam.app.demoset.myHandlerThread.presentation.view.DemoMyHandlerThreadAct"
         app:pkgname="com.adam.app.demoset"/>
 
     <!-- System -->
