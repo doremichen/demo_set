@@ -14,9 +14,10 @@ DemoSet is a comprehensive Android laboratory project designed to demonstrate **
 1. [Project Topology & Multi-Module Structure](#-1-project-topology--multi-module-structure)
 2. [Core Architecture & Design Principles](#-2-core-architecture--design-principles)
 3. [Feature Labs & Technical Demos Index](#-3-feature-labs--technical-demos-index)
-4. [Developer Quick Start & Build Guide](#-4-developer-quick-start--build-guide)
-5. [Future Roadmap](#-5-future-roadmap)
-6. [Author & License](#-6-author--license)
+4. [Design ID Mapping](#-4-design-id-mapping)
+5. [Developer Quick Start & Build Guide](#-5-developer-quick-start--build-guide)
+6. [Future Roadmap](#-6-future-roadmap)
+7. [Author & License](#-7-author--license)
 
 ---
 
@@ -216,7 +217,119 @@ The following feature labs correspond directly to the application menu defined i
 
 ---
 
-## 🛠️ 4. Developer Quick Start & Build Guide
+## 📋 4. Design ID Mapping
+
+Each demo has a design document with a unique Design ID (`DEMO-<CATEGORY>-<SEQ>`), as defined in [CLASS_DESIGN_RULES.md](CLASS_DESIGN_RULES.md). The ID in the header of the design document is the source of truth, so update this table when an ID is added or changed. Known code issues are tracked in [action_items.md](docs/action_items.md).
+
+### System (`SYS`)
+
+| Design ID | Demo | Entry Activity | Design Document |
+| :--- | :--- | :--- | :--- |
+| DEMO-SYS-001 | HandlerThread | `DemoMyHandlerThreadAct` | [demo_hanlder_thread_design.md](docs/demo_hanlder_thread_design.md) |
+| DEMO-SYS-002 | Alarm | `DemoAlarmAct` | [demo_alarm_design.md](docs/demo_alarm_design.md) |
+| DEMO-SYS-003 | System Monitor | `SysMonitorActivity` | [demo_sys_monitor_design.md](docs/demo_sys_monitor_design.md) |
+| DEMO-SYS-004 | Demo Service | `DemoServiceActivity` | [demo_service_design.md](docs/demo_service_design.md) |
+| DEMO-SYS-005 | Job Service | `DemoJobSvrAct` | [demo_job_service_design.md](docs/demo_job_service_design.md) |
+| DEMO-SYS-006 | Notification | `DemoNotificationAct` | [demo_notification_design.md](docs/demo_notification_design.md) |
+| DEMO-SYS-007 | Scheduler Service | `DemoScheduleServiceAct` | [demo_scheduler_service_design.md](docs/demo_scheduler_service_design.md) |
+| DEMO-SYS-008 | System UI | `DemoSysUIAct` | [demo_system_ui_design.md](docs/demo_system_ui_design.md) |
+| DEMO-SYS-009 | Work Manager | `DemoExecuteTaskAct` | [demo_work_manager_design.md](docs/demo_work_manager_design.md) |
+| DEMO-SYS-010 | Work Manager Legacy 1 | `DemoWorkMangerAct` | [demo_work_manager_legacy_1_design.md](docs/demo_work_manager_legacy_1_design.md) |
+| DEMO-SYS-011 | Work Manager Legacy 2 | `DemoWorkManagerMainAct` | [demo_work_manager_legacy_2_design.md](docs/demo_work_manager_legacy_2_design.md) |
+| DEMO-SYS-012 | Quick Setting | `QuickSettingActivity` | [demo_quick_setting_design.md](docs/demo_quick_setting_design.md) |
+| DEMO-SYS-013 | XML Parser | `DemoXmlParserAct` | [demo_xml_parser_design.md](docs/demo_xml_parser_design.md) |
+| DEMO-SYS-014 | Simple Coroutine | `DemoSimpleCoroutineAct` | [demo_simple_coroutine_design.md](docs/demo_simple_coroutine_design.md) |
+| DEMO-SYS-015 | Permission Model | `PermissionDemoActivity` | [demo_permission_model_design.md](docs/demo_permission_model_design.md) |
+| DEMO-SYS-016 | Shutdown | `DemoShutdownActivity` | [demo_shutdown_design.md](docs/demo_shutdown_design.md) |
+
+### Security (`SEC`)
+
+| Design ID | Demo | Entry Activity | Design Document |
+| :--- | :--- | :--- | :--- |
+| DEMO-SEC-001 | Device Admin | `DemoDeviceAdminAct` | [demo_device_admin_design.md](docs/demo_device_admin_design.md) |
+| DEMO-SEC-002 | Encryption Database | `DemoEncryptionAct` | [demo_encryption_database_design.md](docs/demo_encryption_database_design.md) |
+| DEMO-SEC-003 | Encrypted Shared Prefs | `DemoEncryptedSharedPrefsAct` | [demo_encrypted_prefs_design.md](docs/demo_encrypted_prefs_design.md) |
+| DEMO-SEC-004 | Biometric | `DemoBiometricAct` | [demo_biometric_design.md](docs/demo_biometric_design.md) |
+| DEMO-SEC-005 | Privacy Capture | `PrivacyCaptureActivity` | [demo_privacy_capture_design.md](docs/demo_privacy_capture_design.md) |
+| DEMO-SEC-006 | Private Space | `PrivateSpaceActivity` | [demo_private_space_design.md](docs/demo_private_space_design.md) |
+
+### Hardware (`HW`)
+
+| Design ID | Demo | Entry Activity | Design Document |
+| :--- | :--- | :--- | :--- |
+| DEMO-HW-001 | Bluetooth | `DemoBTAct` | [demo_bluetooth_design.md](docs/demo_bluetooth_design.md) |
+| DEMO-HW-002 | BLE | `DemoBLEActivity` | [demo_ble_design.md](docs/demo_ble_design.md) |
+| DEMO-HW-003 | Flash Light | `FlashLightWelcomeAct` | [demo_flash_light_design.md](docs/demo_flash_light_design.md) |
+| DEMO-HW-004 | Camera 2 | `DemoCamera2Act2` | [demo_camera_design.md](docs/demo_camera_design.md) |
+| DEMO-HW-005 | CameraX | `CameraXActivity` | [demo_camerax_design.md](docs/demo_camerax_design.md) |
+| DEMO-HW-006 | Video Record | `DemoVideoRecordAct` | [demo_video_record_design.md](docs/demo_video_record_design.md) |
+
+### UI & Presentation (`UI`)
+
+| Design ID | Demo | Entry Activity | Design Document |
+| :--- | :--- | :--- | :--- |
+| DEMO-UI-001 | Animation | `DemoGifAct` | [demo_animation_design.md](docs/demo_animation_design.md) |
+| DEMO-UI-002 | Floating Alert Dialog | `DemoFloatingDialogAct` | [demo_floating_alert_dialog_design.md](docs/demo_floating_alert_dialog_design.md) |
+| DEMO-UI-003 | Floating Alert Window | `DemoFloatingWindowAct` | [demo_floating_alert_window_design.md](docs/demo_floating_alert_window_design.md) |
+| DEMO-UI-004 | Table Layout | `DemoTableAct` | [demo_table_layout_design.md](docs/demo_table_layout_design.md) |
+| DEMO-UI-005 | Material Widget | `MaterialDemoAct` | [demo_material_widget_design.md](docs/demo_material_widget_design.md) |
+| DEMO-UI-006 | Data Binding | `DemoBindingAct` | [demo_binding_design.md](docs/demo_binding_design.md) |
+| DEMO-UI-007 | Compose UI | `DemoComposeAct` | [demo_compose_ui_design.md](docs/demo_compose_ui_design.md) |
+| DEMO-UI-008 | Flow Lab | `FlowLabActivity` | [demo_flow_design.md](docs/demo_flow_design.md) |
+| DEMO-UI-009 | Paging 3 Lab | `PagingLabActivity` | [demo_page_3_design.md](docs/demo_page_3_design.md) |
+| DEMO-UI-010 | Navigation | `DemoNavigationAct` | [demo_navigation_design.md](docs/demo_navigation_design.md) |
+| DEMO-UI-011 | Graphics | `DemoGraphicsAct` | [demo_graphics_design.md](docs/demo_graphics_design.md) |
+
+### Storage (`STO`)
+
+| Design ID | Demo | Entry Activity | Design Document |
+| :--- | :--- | :--- | :--- |
+| DEMO-STO-001 | File Explore | `FileExploreAct` | [demo_file_explore_design.md](docs/demo_file_explore_design.md) |
+| DEMO-STO-002 | Database ContentProvider | `DemoDatabaseAct` | [demo_database_design.md](docs/demo_database_design.md) |
+| DEMO-STO-003 | Room Database | `DemoRoomAct` | [demo_room_database_design.md](docs/demo_room_database_design.md) |
+| DEMO-STO-004 | USB Device Storage | `DemoUsbActivity` | [demo_usb_device_design.md](docs/demo_usb_device_design.md) |
+| DEMO-STO-005 | DataStore Java | `DataStoreDemoAct` | [demo_datastore_design.md](docs/demo_datastore_design.md) |
+| DEMO-STO-006 | DataStore Kotlin | `DataStoreDemoAct` | [demo_datastore_koltlin_design.md](docs/demo_datastore_koltlin_design.md) |
+
+### IPC (`IPC`)
+
+| Design ID | Demo | Entry Activity | Design Document |
+| :--- | :--- | :--- | :--- |
+| DEMO-IPC-001 | Share Provide Action | `DemoShareProvideAct` | [demo_share_provide_action_design.md](docs/demo_share_provide_action_design.md) |
+| DEMO-IPC-002 | Hello JNI | `DemoJniAct` | [demo_hello_jni_design.md](docs/demo_hello_jni_design.md) |
+| DEMO-IPC-003 | Binder Call | `DemoBinderAct` | [demo_binder_call_design.md](docs/demo_binder_call_design.md) |
+
+### Network (`NET`)
+
+| Design ID | Demo | Entry Activity | Design Document |
+| :--- | :--- | :--- | :--- |
+| DEMO-NET-001 | WiFi | `DemoWifiAct2` | [demo_wifi_design.md](docs/demo_wifi_design.md) |
+| DEMO-NET-002 | Retrofit Coroutine | `DemoRetrofitCoroutineAct` | [demo_retrofit_coroutine_design.md](docs/demo_retrofit_coroutine_design.md) |
+
+### AI / Machine Learning (`AI`)
+
+| Design ID | Demo | Entry Activity | Design Document |
+| :--- | :--- | :--- | :--- |
+| DEMO-AI-001 | TensorFlow Lite | `TFLiteActivity` | [demo_tflite_design.md](docs/demo_tflite_design.md) |
+| DEMO-AI-002 | ML Kit | `MLKitActivity` | [demo_mlkit_design.md](docs/demo_mlkit_design.md) |
+
+### Dynamic Delivery (`DYN`)
+
+| Design ID | Demo | Entry Activity | Design Document |
+| :--- | :--- | :--- | :--- |
+| DEMO-DYN-001 | Dynamic Delivery | `DynamicDeliveryActivity` | [demo_dynamic_delivery_design.md](docs/demo_dynamic_delivery_design.md) |
+
+### Performance & Diagnostics (`PER`)
+
+| Design ID | Demo | Entry Activity | Design Document |
+| :--- | :--- | :--- | :--- |
+| DEMO-PER-001 | LeakCanary Performance | `LeakDemoActivity` | [demo_leakcanary_design.md](docs/demo_leakcanary_design.md) |
+| DEMO-PER-002 | Startup Performance | `StartupDemoActivity` | [demo_startup_design.md](docs/demo_startup_design.md) |
+| DEMO-PER-003 | Benchmark Performance | `BenchmarkDemoActivity` | [demo_benchmark_design.md](docs/demo_benchmark_design.md) |
+
+---
+
+## 🛠️ 5. Developer Quick Start & Build Guide
 
 ### Prerequisites
 * **Android Studio**: Jellyfish / Koala or newer.
@@ -237,7 +350,7 @@ The following feature labs correspond directly to the application menu defined i
 
 ---
 
-## 🚀 5. Future Roadmap
+## 🚀 6. Future Roadmap
 * **On-Device Generative AI**: Integrating Gemini Nano via Google AI Edge SDK.
 * **Predictive Back Gestures**: System back navigation animations for Android 14+.
 * **Health Connect API**: Centralized health and fitness tracking migration.
@@ -245,6 +358,6 @@ The following feature labs correspond directly to the application menu defined i
 
 ---
 
-## 👨‍author 6. Author & License
+## 👨‍author 7. Author & License
 * **Author**: Adam Chen
 * **License**: This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

@@ -1,6 +1,6 @@
 | Document Property | Detail |
 | :--- | :--- |
-| **Version** | V1.0 |
+| **Version** | V1.1 |
 | **ID** | DEMO-SYS-001 |
 | **Title** | HandlerThread Demo |
 | **Category** | System |
@@ -38,11 +38,12 @@ The HandlerThread Demo demonstrates how to perform periodic background tasks off
 ## 2. Requirements
 
 ### 2.1 Functional Requirements
-- **FR-01**: Initialize and start a background worker thread (`HandlerThread`) upon entering the demo activity.
+- **FR-01**: Initialize and start a background worker thread (`HandlerThread`) when the ViewModel is created.
 - **FR-02**: Execute periodic counter tasks on the background thread every 1 second.
 - **FR-03**: Cancel or pause ongoing tasks safely by removing callbacks from the Handler queue (`Handler.removeCallbacks()`).
-- **FR-04**: Quit and clean up the background thread when leaving the demo activity (`HandlerThread.quit()`).
+- **FR-04**: Quit and clean up the background thread when the ViewModel is cleared (`HandlerThread.quit()`).
 - **FR-05**: Update UI reactively with the current counter value and active status via `LiveData`.
+- **FR-06**: Show a toast when a task starts or is cancelled, or when the request has no effect.
 
 ### 2.2 Non-Functional Requirements
 - **NFR-01**: Strict adherence to Clean Architecture layers (Domain, Application, Infrastructure/Data, Presentation).
@@ -67,6 +68,7 @@ The module follows a strict Clean Architecture layout:
 - **Application Layer**: Contains the highly cohesive enum-based UseCase (`HandlerThreadUseCase`).
 - **Data Layer**: Contains repository implementation (`HandlerThreadRepositoryImpl`) and the underlying worker thread (`MyHandlerThread` extending `HandlerThread`).
 - **Presentation Layer**: Contains `DemoMyHandlerThreadAct` and `MyHandlerThreadViewModel`.
+- **DI**: `HandlerThreadModule` provides the repository as a singleton.
 
 ### 3.2 Architecture
 ```mermaid
@@ -91,9 +93,13 @@ classDiagram
         -ActivityDemoMyHandlerThreadBinding mBinding
         -MyHandlerThreadViewModel mViewModel
         #onCreate(Bundle savedInstanceState)
+        -observeViewModel()
     }
     class MyHandlerThreadViewModel {
         -HandlerThreadUseCase mUseCase
+        -LiveData mCounterText
+        -LiveData mIsActive
+        -MutableLiveData mToastMessage
         +executeTask()
         +cancelTask()
     }
@@ -111,7 +117,8 @@ classDiagram
         GET_ACTIVE_STATE
     }
     class WorkData {
-        -int mCounter
+        -AtomicInteger mCount
+        +setCounter(int value)
         +getCounter() int
     }
     class IHandlerThreadRepository {
@@ -125,12 +132,28 @@ classDiagram
     }
     class HandlerThreadRepositoryImpl {
         -MyHandlerThread mWorkerThread
+        -MutableLiveData mWorkDataLiveData
+        -MutableLiveData mIsActiveLiveData
+        -boolean mIsStarted
         +start()
         +quit()
+        +onTaskUpdated(WorkData data)
+        +onStatusChanged(boolean isActive)
+    }
+    class TaskCallback {
+        <<interface>>
+        +onTaskUpdated(WorkData data)
+        +onStatusChanged(boolean isActive)
+    }
+    class HandlerThreadModule {
+        +provideHandlerThreadRepository() IHandlerThreadRepository
     }
     class MyHandlerThread {
         -Handler mHandler
         -WorkTask mTask
+        -AtomicBoolean mIsCancel
+        -boolean mIsActive
+        -TaskCallback mCallback
         +executeTask()
         +cancelTask()
     }
@@ -140,7 +163,10 @@ classDiagram
     HandlerThreadUseCase <-- MyHandlerThreadViewModel : invokes
     MyHandlerThreadViewModel <-- DemoMyHandlerThreadAct : observes
     HandlerThreadRepositoryImpl --> MyHandlerThread : wraps
-    MyHandlerThread --> WorkData : updates
+    MyHandlerThread --> WorkData : creates
+    MyHandlerThread --> TaskCallback : notifies
+    TaskCallback <|.. HandlerThreadRepositoryImpl : implements
+    HandlerThreadModule --> HandlerThreadRepositoryImpl : provides
     Action <-- HandlerThreadUseCase : uses
 ```
 
@@ -148,16 +174,16 @@ classDiagram
 1. **Activity Initialization**: `DemoMyHandlerThreadAct` creates `MyHandlerThreadViewModel`, which invokes `Action.START` via `HandlerThreadUseCase`.
 2. **Thread Startup**: `HandlerThreadRepositoryImpl` starts `MyHandlerThread`. `onLooperPrepared()` initializes the `Handler`.
 3. **Task Execution**: User clicks start; ViewModel invokes `Action.EXECUTE`. `MyHandlerThread` posts `WorkTask` to its `Handler`.
-4. **Periodic Emitting**: `WorkTask` increments `WorkData`, invokes callback on repository, and reposts itself with `postDelayed()` every 1 second.
+4. **Periodic Emitting**: `WorkTask` increments its counter, passes a new `WorkData` to the repository callback, and reposts itself with `postDelayed()` every 1 second.
 5. **Task Cancellation**: User clicks cancel; ViewModel invokes `Action.CANCEL`. `MyHandlerThread` removes pending callbacks and updates active state.
-6. **Activity Destruction**: Activity lifecycle triggers `Action.QUIT` to terminate the thread and release resources.
+6. **Screen Closed**: `MyHandlerThreadViewModel.onCleared()` invokes `Action.QUIT` to terminate the thread and reset the state.
 
 ### 3.5 State Design
-- **Inactive State**: Thread not running or task idle (`mIsActive = false`, counter = 0).
+- **Inactive State**: Task idle (`mIsActive = false`). Cancelling keeps the counter, so the next run continues from it.
 - **Active State**: Thread running and task posting periodic updates (`mIsActive = true`, counter incrementing).
 
 ### 3.6 Data Design
-- `WorkData`: Immutable/mutable container holding the counter value (`AtomicInteger` / `int`). Emitted reactively through `LiveData<WorkData>`.
+- `WorkData`: Mutable container holding the counter value in an `AtomicInteger`. Each update creates a new instance. Emitted reactively through `LiveData<WorkData>`.
 
 ---
 
@@ -168,7 +194,7 @@ classDiagram
 - **`HandlerThreadRepositoryImpl`**: Implements repository contract and `TaskCallback`, mapping thread callbacks to `LiveData`.
 - **`HandlerThreadUseCase`**: Enum-based UseCase implementing `[RULE-PAT-01]`.
 - **`MyHandlerThreadViewModel`**: Hilt ViewModel bridging UI actions to UseCase and exposing LiveData.
-- **`DemoMyHandlerThreadAct`**: Activity handling ViewBinding and observation.
+- **`DemoMyHandlerThreadAct`**: Activity handling Data Binding and toast messages.
 
 ### 4.2 Android APIs Used
 - `android.os.HandlerThread`
@@ -179,7 +205,7 @@ classDiagram
 - No special permissions required. Standard background thread demo.
 
 ### 4.4 Lifecycle Management
-- Thread started in `onResume()` / `onCreate()` and quit in `onDestroy()` to prevent thread leaks.
+- The thread starts in the constructor of `MyHandlerThreadViewModel` and quits in `onCleared()`, so it survives configuration changes.
 
 ### 4.5 Error Handling
 - Safe checks on `mHandler != null` and cancellation flags (`AtomicBoolean`) to prevent posting to dead loopers.
@@ -189,13 +215,11 @@ classDiagram
 ## 5. Verification
 
 ### 5.1 Test Scenarios
-- **Unit Tests**:
-  - Verify `HandlerThreadUseCase` action handling.
-  - Verify repository and thread task scheduling/cancellation logic.
+- **Unit Tests**: None yet.
 - **Manual Verification**:
   - Launch HandlerThread Demo from Demoset.
-  - Tap "Execute" and verify counter increments every second.
-  - Tap "Cancel" and verify counter pauses.
+  - Tap the start button and verify counter increments every second.
+  - Tap the stop button and verify counter pauses.
   - Exit activity and verify thread quits cleanly.
 
 ### 5.2 Expected Results
@@ -203,7 +227,8 @@ classDiagram
 - Clean start and stop behavior without memory or thread leaks.
 
 ### 5.3 Known Limitations
-- Background thread lifecycle tied to activity lifecycle.
+- The background thread lives only as long as the ViewModel.
+- Open issues are tracked in [action_items.md](action_items.md).
 
 ---
 
