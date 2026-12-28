@@ -91,4 +91,60 @@ public final class ExampleUseCase {
     - `[RULE-NAM-05]` Activities: Suffix with `Activity`.
 
 ---
+
+## 5. Demo Design Document (DDD) & Design ID Standards
+
+For every demo component or system feature introduced in the project, a formal Demo Design Document (DDD) must be maintained.
+
+### `[RULE-DDD-01]` Design ID (`DEMO-ID`) Format
+Every demo document must be assigned a unique Design ID following this strict format:
+`DEMO-<CATEGORY>-<SEQ>`
+- **`<CATEGORY>`**: The architectural or functional domain (e.g., `SYS` for System, `UI` for User Interface, `NET` for Network, `DB` for Database).
+- **`<SEQ>`**: A 3-digit zero-padded sequential number (e.g., `001`, `002`).
+- *Example*: `DEMO-SYS-001` (HandlerThread Demo).
+
+### `[RULE-DDD-02]` Document Header Structure
+Every design document header must be formatted as a Markdown table at the top of the document:
+```markdown
+| Document Property | Detail |
+| :--- | :--- |
+| **Version** | V1.0 |
+| **ID** | DEMO-SYS-001 |
+| **Title** | HandlerThread Demo |
+| **Category** | System |
+| **Status** | Draft |
+```
+
+### `[RULE-DDD-03]` Standardized Document Sections
+Every Demo Design Document must follow this 6-section structure, mapping key conceptual goals:
+
+1. **Overview** (`Why was this demo created?`)
+   - 1.1 Purpose
+   - 1.2 Scope
+   - 1.3 Learning Objectives
+   - 1.4 References
+2. **Requirements** (`What capabilities does this demo showcase?`)
+   - 2.1 Functional Requirements
+   - 2.2 Non-Functional Requirements
+   - 2.3 Use Cases
+3. **Design** (`How is it designed to achieve the purpose?`)
+   - 3.1 Design Overview
+   - 3.2 Architecture
+   - 3.3 Class Design
+   - 3.4 Interaction Design
+   - 3.5 State Design
+   - 3.6 Data Design
+4. **Implementation** (`What Android technologies and implementation details are involved?`)
+   - 4.1 Key Components
+   - 4.2 Android APIs
+   - 4.3 Permissions & Configuration
+   - 4.4 Lifecycle Management
+   - 4.5 Error Handling
+5. **Verification** (`How to prove the demo works properly?`)
+   - 5.1 Test Scenarios
+   - 5.2 Expected Results
+   - 5.3 Known Limitations
+6. **References**
+
+---
 *Last Updated: 2026-08-27*
