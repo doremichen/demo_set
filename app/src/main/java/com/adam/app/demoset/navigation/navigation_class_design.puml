@@ -1,0 +1,84 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "com.adam.app.demoset.navigation" {
+    class DemoNavigationAct {
+        - mBinding: ActivityDemoNavigationBinding
+        - mNavController: NavController
+        - mAppBarConfiguration: AppBarConfiguration
+        # onCreate(savedInstanceState: Bundle): void
+        + onSupportNavigateUp(): boolean
+    }
+}
+
+package "com.adam.app.demoset.navigation.viewmodel" {
+    class DemoNavigationViewModel {
+    }
+}
+
+package "com.adam.app.demoset.navigation.fragments" {
+    class HomeFragment {
+        - mViewModel: HomeViewModel
+        - mBinding: FragmentHomeBinding
+        + {static} newInstance(): HomeFragment
+        + onCreateView(inflater: LayoutInflater, container: ViewGroup, savedInstanceState: Bundle): View
+        + onViewCreated(view: View, savedInstanceState: Bundle): void
+        + onDestroyView(): void
+    }
+
+    class HomeViewModel {
+        - mText: MutableLiveData<String>
+        - mContext: Context
+        + HomeViewModel(application: Application)
+        + getText(): LiveData<String>
+        + onRefreshClick(): void
+    }
+
+    class SettingFragment {
+        - mViewModel: SettingViewModel
+        - mBinding: FragmentSettingBinding
+        + {static} newInstance(): SettingFragment
+        + onCreateView(inflater: LayoutInflater, container: ViewGroup, savedInstanceState: Bundle): View
+        + onViewCreated(view: View, savedInstanceState: Bundle): void
+        - onBack(view: View): void
+        + onDestroyView(): void
+    }
+
+    class SettingViewModel {
+        - mRepository: SettingRepository
+        - mNotificationEnabled: LiveData<Boolean>
+        + getNotificationEnabled(): LiveData<Boolean>
+        + SettingViewModel(application: Application)
+        + onNotificationChanged(enabled: boolean): void
+        + clearSettings(): void
+    }
+}
+
+package "com.adam.app.demoset.navigation.repository" {
+    class SettingRepository {
+        - {static} sInstance: SettingRepository
+        - mDataStore: RxDataStore<Preferences>
+        - NOTIFICATION_KEY: Preferences.Key<Boolean>
+        - SettingRepository(context: Context)
+        + {static} getInstance(context: Context): SettingRepository
+        + getNotificationEnabled(): Flowable<Boolean>
+        + setNotificationEnabled(enabled: Boolean): void
+        + clearAllSettings(): void
+    }
+}
+
+' Inheritance & Relationships
+AppCompatActivity <|-- DemoNavigationAct
+ViewModel <|-- DemoNavigationViewModel
+Fragment <|-- HomeFragment
+AndroidViewModel <|-- HomeViewModel
+Fragment <|-- SettingFragment
+AndroidViewModel <|-- SettingViewModel
+
+DemoNavigationAct --> DemoNavigationViewModel : uses (ViewModelProvider)
+HomeFragment --> HomeViewModel : uses (ViewModelProvider)
+SettingFragment --> SettingViewModel : uses (ViewModelProvider)
+SettingViewModel --> SettingRepository : uses (Singleton)
+
+@enduml

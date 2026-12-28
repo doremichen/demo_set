@@ -41,7 +41,7 @@ public class SettingRepository {
     private volatile static SettingRepository sInstance;
 
     // data store
-    private final RxDataStore<Preferences> mDtaaStore;
+    private final RxDataStore<Preferences> mDataStore;
 
     // Key
     private final Preferences.Key<Boolean> NOTIFICATION_KEY = PreferencesKeys.booleanKey("notification_enabled");
@@ -52,7 +52,7 @@ public class SettingRepository {
      * @param context Context
      */
     private SettingRepository(Context context) {
-        mDtaaStore = new RxPreferenceDataStoreBuilder(
+        mDataStore = new RxPreferenceDataStoreBuilder(
                 context.getApplicationContext(),
                 "navigation_settings"
         ).build();
@@ -79,7 +79,7 @@ public class SettingRepository {
      * @return Flowable<Boolean>
      */
     public Flowable<Boolean> getNotificationEnabled() {
-        return mDtaaStore.data()
+        return mDataStore.data()
                 .map(preferences -> preferences.get(NOTIFICATION_KEY) != null
                         ? preferences.get(NOTIFICATION_KEY)
                         : false);
@@ -91,7 +91,7 @@ public class SettingRepository {
      * @param enabled Boolean
      */
     public void setNotificationEnabled(Boolean enabled) {
-        mDtaaStore.updateDataAsync(preferences -> {
+        mDataStore.updateDataAsync(preferences -> {
             MutablePreferences mutablePreferences = preferences.toMutablePreferences();
             mutablePreferences.set(NOTIFICATION_KEY, enabled);
             return Single.just(mutablePreferences);
@@ -99,7 +99,7 @@ public class SettingRepository {
     }
 
     public void clearAllSettings() {
-        mDtaaStore.updateDataAsync(
+        mDataStore.updateDataAsync(
                 preferences -> {
                     MutablePreferences mutablePreferences = preferences.toMutablePreferences();
                     mutablePreferences.clear();
