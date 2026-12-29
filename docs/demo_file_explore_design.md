@@ -1,6 +1,6 @@
 | Document Property | Detail |
 | :--- | :--- |
-| **Version** | V1.0 |
+| **Version** | V1.1 |
 | **ID** | DEMO-STO-001 |
 | **Title** | File Explore Demo Design Document |
 | **Category** | Storage |
@@ -8,28 +8,30 @@
 
 # File Explore Demo Design Document
 
-This document outlines the architecture, design, and implementation details for the **File Explore Demo** module (`com.adam.app.demoset.filemanager`) in DemoApp. It showcases local file system navigation, directory traversal, file operations, and MVVM architecture.
+This document outlines the architecture, design, and implementation details for the **File Explore Demo** module (`com.adam.app.demoset.filemanager`) in DemoApp.
 
 ---
 
 ## 1. Overview
 
 ### 1.1 Purpose
-The File Explore Demo demonstrates how to traverse local device storage, list files and folders, query metadata, and handle file read/write operations securely using Android storage APIs.
+Demonstrates how to get access to the shared storage on different Android versions, browse its folders, and open a file with another app.
 
 ### 1.2 Scope
-- Directory traversal and recursive file listing.
-- File metadata retrieval (size, modified date, MIME type).
-- Storage permission handling (`READ_EXTERNAL_STORAGE` / scoped storage access).
-- Clean separation between UI (`FileExploreAct`), ViewModel (`FileExploreViewModel`), and utility operations (`FileUtils`).
+- Check and request the storage access, which differs before and after API 30.
+- List the visible files and folders, starting at the root of the shared storage.
+- Open a file in another app through a `FileProvider`.
+- Out of scope: creating, copying, renaming, or deleting files, and showing the size or the date of a file.
 
 ### 1.3 Learning Objectives
-- Master file system traversal on Android.
-- Understand scoped storage rules and file utility encapsulation.
-- Implement reactive MVVM state updates for file list rendering.
+- Know the difference between `READ_EXTERNAL_STORAGE`, legacy storage, and All Files Access.
+- Request access with the Activity Result API.
+- Share a file with a content URI instead of a file path.
+- Keep the current folder in a ViewModel.
 
 ### 1.4 References
-- [Android Storage Documentation](https://developer.android.com/training/data-storage)
+- [Android Storage](https://developer.android.com/training/data-storage)
+- [Manage All Files](https://developer.android.com/training/data-storage/manage-all-files)
 - Project [CLASS_DESIGN_RULES.md](../CLASS_DESIGN_RULES.md)
 
 ---
@@ -37,36 +39,43 @@ The File Explore Demo demonstrates how to traverse local device storage, list fi
 ## 2. Requirements
 
 ### 2.1 Functional Requirements
-- **FR-01**: Display the contents (files and folders) of the current directory.
-- **FR-02**: Allow users to click a folder to navigate into it, and navigate back to parent directories.
-- **FR-03**: Display file details such as name, size, and modification date.
-- **FR-04**: Handle storage permission requests gracefully.
+- **FR-01**: Show an explanation and a button when the storage access is missing.
+- **FR-02**: Open the correct permission page or dialog for the Android version.
+- **FR-03**: List the files and folders of the current folder, without hidden ones.
+- **FR-04**: Open a folder when it is tapped.
+- **FR-05**: Show a link to the parent folder, except in the root folder.
+- **FR-06**: Open a tapped file in an app that the user can choose.
+- **FR-07**: Show an "about" dialog from the toolbar menu.
 
 ### 2.2 Non-Functional Requirements
-- **NFR-01**: Non-blocking asynchronous file loading using coroutines or background worker threads.
-- **NFR-02**: Clean MVVM architecture with clear separation of concerns.
+- **NFR-01**: Keep the current folder across configuration changes.
+- **NFR-02**: Check the access again each time the screen is resumed.
+- **NFR-03**: Give other apps only temporary read access to the opened file.
 
 ### 2.3 Use Cases
-- **UC-01**: Browse Directory - loads child files and updates UI state.
-- **UC-02**: Open File / Folder - navigates into subdirectories or triggers viewer intents.
+- **UC-01**: Grant Storage Access (`FileUtils`)
+- **UC-02**: Browse Folder (`FileExploreViewModel`)
+- **UC-03**: Open File (`FileUtils`)
 
 ---
 
 ## 3. Design
 
 ### 3.1 Design Overview
-- **Presentation Layer**: `FileExploreAct` and `FileExploreViewModel`.
-- **Domain/Utility Layer**: `FileUtils` encapsulating file system operations.
+- **Presentation (MVVM)**: `FileExploreAct` and `FileExploreViewModel`. The layout is bound to the ViewModel.
+- **Utility**: `FileUtils` has static methods for permissions, file lists, and opening files.
+- There is no Domain or Data layer. The ViewModel calls `FileUtils` directly.
 
 ### 3.2 Architecture
 ```mermaid
 graph TD
     UI["FileExploreAct"] --> VM["FileExploreViewModel"]
-    VM --> Util["FileUtils"]
-    Util --> FS["File System / Storage"]
-    FS --> Util
-    Util --> VM
-    VM --> UI
+    VM -->|access check, file list| Util["FileUtils"]
+    UI -->|request access, open file| Util
+    Util --> FS["Shared storage"]
+    Util --> Provider["FileProvider"]
+    Provider --> Other["Other app"]
+    VM -->|LiveData| UI
 ```
 
 ### 3.3 Class Design
@@ -75,68 +84,137 @@ classDiagram
     direction LR
     class FileExploreAct {
         -FileExploreViewModel mViewModel
-        #onCreate(Bundle savedInstanceState)
+        -ActivityResultLauncher mManageStorageLauncher
+        -ActivityResultLauncher mReadStorageLauncher
+        -ArrayAdapter mAdapter
+        -setupUi()
+        -observeViewModel()
+        -showAboutDialog()
     }
     class FileExploreViewModel {
-        -MutableLiveData mFileList
-        +loadDirectory(File directory)
-        +navigateToParent()
+        -MutableLiveData mFiles
+        -MutableLiveData mDisplayItems
+        -MutableLiveData mPermissionViewVisibility
+        -MutableLiveData mLegacyStorageViewVisibility
+        -MutableLiveData mFilesTreeViewVisibility
+        -MutableLiveData mOpenFileEvent
+        +updateState()
+        +open(File selectedItem)
+        +getFileAt(int position) File
+        +resetOpenFileEvent()
     }
     class FileUtils {
-        +getDirectoryFiles(File dir) List~File~
-        +formatFileSize(long size) String
+        <<abstract>>
+        +requestStorageAccess(String packageName, ActivityResultLauncher manageStorageLauncher, ActivityResultLauncher readStorageLauncher)$
+        +hasStoragePermission(Context context)$ boolean
+        +getFiles(File selectedItem)$ List
+        +openFile(Context context, File selectedItem)$
     }
-
     FileExploreAct --> FileExploreViewModel : observes
-    FileExploreViewModel --> FileUtils : uses
+    FileExploreAct ..> FileUtils : requests access, opens files
+    FileExploreViewModel ..> FileUtils : checks access, lists files
 ```
 
 ### 3.4 Interaction Design
-1. Activity launches and requests root/external storage path from ViewModel.
-2. ViewModel invokes `FileUtils` to list files.
-3. Results are posted to `LiveData` and rendered in the Activity's adapter.
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as FileExploreAct
+    participant VM as FileExploreViewModel
+    participant Util as FileUtils
+    UI->>VM: updateState() in onResume()
+    VM->>Util: hasStoragePermission()
+    alt access is missing
+        VM->>UI: show the permission view
+        User->>UI: tap the permission button
+        UI->>Util: requestStorageAccess()
+    else access is granted
+        VM->>Util: getFiles(root)
+        VM->>UI: display items
+    end
+    User->>UI: tap a file
+    UI->>VM: open(file)
+    VM->>UI: open file event
+    UI->>Util: openFile()
+```
 
-### 3.5 State Design
-- Loading state, Directory Display state, Error state (permission denied).
+### 3.5 State Management
+The screen shows one of three views. The ViewModel publishes the visibility of each view:
+
+| State | Condition |
+| :--- | :--- |
+| Permission view | The access is missing. |
+| Legacy warning | API 29 only: the access is granted, but legacy storage is off. |
+| File list | All other cases. |
+
+- The open file event is a normal `LiveData`. The Activity sets it back to null after use, so it is not handled twice.
 
 ### 3.6 Data Design
-- File list models mapped directly from `java.io.File`.
+- `mFiles` holds the `File` objects, and `mDisplayItems` holds the texts in the same order. The position in the list connects both.
+- Outside the root folder, the first item is the parent folder.
+- No data is saved.
 
 ---
 
-## 4. Implementation
+## 4. Implementation Details
 
 ### 4.1 Key Components
-- `FileExploreAct`: Activity hosting the file explorer UI.
-- `FileExploreViewModel`: Manages current directory and file list state.
-- `FileUtils`: Utility class for file queries and formatting.
+- **`FileExploreAct`**: Shows the list and starts the permission requests.
+- **`FileExploreViewModel`**: Holds the current folder and decides which view is shown.
+- **`FileUtils`**: Permission, list, and open functions.
+
+The layout file is named `activity_demo_data_binding_ex.xml`.
 
 ### 4.2 Android APIs Used
-- `java.io.File`, `android.os.Environment`
+- `java.io.File` and `Environment.getExternalStorageDirectory()`
+- `AppOpsManager` and `Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION` (API 30+)
+- `FileProvider`, `MimeTypeMap`, and `Intent.ACTION_VIEW`
+- Activity Result API and Data Binding
 
 ### 4.3 Permissions & Configuration
-- `READ_EXTERNAL_STORAGE` / MANAGE_EXTERNAL_STORAGE where applicable.
 
-### 4.4 Lifecycle Management
-- State persistence across configuration changes via ViewModel.
+| Version | Needed access |
+| :--- | :--- |
+| API 24-29 | `READ_EXTERNAL_STORAGE`, as a runtime permission. On API 29, `requestLegacyExternalStorage="true"` is also needed. |
+| API 30+ | `MANAGE_EXTERNAL_STORAGE`, granted on a settings page |
+
+- The `FileProvider` is declared in the manifest. Its paths are in `provider_paths.xml` and include the whole shared storage.
+- The Activity is declared with `exported="true"`.
+
+### 4.4 Lifecycle Handling
+- `onResume()` and both permission results call `updateState()`.
+- The root folder is loaded only if no list exists. So the user stays in the same folder after returning to the screen, but the list is not refreshed.
 
 ### 4.5 Error Handling
-- Catch `SecurityException` and `NullPointerException` on inaccessible directories.
+- An empty or unreadable folder shows a "no file" toast, and the user stays in the current folder.
+- Files with an unknown type are opened as `text/plain`.
 
 ---
 
 ## 5. Verification
 
 ### 5.1 Test Scenarios
-- Launch file explorer, verify root files list correctly, tap folder to navigate.
+The module has no automated tests yet. Manual checks:
+1. Open the screen without the storage access.
+2. Tap the button and grant the access.
+3. Open a folder, then tap the parent link.
+4. Tap an empty folder.
+5. Tap an image file.
 
 ### 5.2 Expected Results
-- Smooth directory navigation without ANRs.
+1. The explanation and the button are shown.
+2. The files of the root folder are listed.
+3. The content of the folder is shown, then the root folder again.
+4. A toast is shown, and the list does not change.
+5. The image opens in another app.
 
 ### 5.3 Known Limitations
-- Restricted access on Android 11+ scoped storage for arbitrary paths without proper permissions.
+- The back key closes the screen. It does not go to the parent folder.
+- An empty folder cannot be opened.
+- Open issues are tracked in [action_items.md](action_items.md).
 
 ---
 
 ## 6. References
-- [Android Storage Best Practices](https://developer.android.com/training/data-storage/shared)
+- [Share Files with FileProvider](https://developer.android.com/training/secure-file-sharing)
+- [Storage Use Cases](https://developer.android.com/training/data-storage/use-cases)
